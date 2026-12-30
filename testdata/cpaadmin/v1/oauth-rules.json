@@ -1,0 +1,54 @@
+{
+  "oauth-excluded-models": {
+    "antigravity": [
+      "gemini-3-pro-preview"
+    ],
+    "claude": [
+      "claude-opus-4-1"
+    ],
+    "codex": [
+      "gpt-5.1-codex-mini"
+    ]
+  },
+  "oauth-model-alias": {
+    "claude": [
+      {
+        "name": "claude-sonnet-4-5",
+        "alias": "sonnet-latest",
+        "fork": true,
+        "display-name": "Sonnet Latest",
+        "force-mapping": true
+      }
+    ],
+    "codex": [
+      {
+        "name": "gpt-5.1-codex",
+        "alias": "codex-latest",
+        "fork": false
+      }
+    ]
+  },
+  "oauth-request-scoped-errors": {
+    "claude": [
+      {
+        "status": 403,
+        "match": [
+          "insufficient credits"
+        ],
+        "action": "continue-and-cooldown"
+      }
+    ],
+    "codex": [
+      {
+        "status": 400,
+        "match": [
+          "usage_limit_reached"
+        ],
+        "match-regexr": [
+          "rate.?limit"
+        ],
+        "action": "stop-and-cooldown"
+      }
+    ]
+  }
+}

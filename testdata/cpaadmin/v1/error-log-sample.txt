@@ -1,0 +1,33 @@
+=== REQUEST INFO ===
+Version: v7.3.12-3-plus
+URL: /v1/chat/completions
+Method: POST
+Downstream Transport: http
+Upstream Transport: http
+Timestamp: 2026-11-30T07:59:59.123456789Z
+
+
+=== HEADERS ===
+Authorization: Bearer CANA...9900
+Content-Type: application/json
+User-Agent: synthetic-client/1.0
+
+
+=== REQUEST BODY ===
+{"model":"syn/chat-large","messages":[{"role":"user","content":"synthetic prompt containing CANARY_REQ_BODY_SECRET_1100"}],"stream":false}
+
+
+=== API REQUEST ===
+{"model":"synthetic-chat-large","messages":[{"role":"user","content":"synthetic prompt containing CANARY_REQ_BODY_SECRET_1100"}],"stream":false}
+
+
+=== API RESPONSE ===
+Timestamp: 2026-11-30T08:00:00.223456789Z
+{"error":{"type":"rate_limit_error","message":"synthetic upstream quota failure","code":"quota_exceeded"}}
+
+
+=== RESPONSE ===
+Status: 429
+Content-Type: application/json
+
+{"error":{"type":"rate_limit_error","message":"synthetic upstream quota failure","code":"quota_exceeded"}}

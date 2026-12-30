@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "title": "Go release notes",
+      "url": "https://example.invalid/go-release",
+      "publishedDate": "2026-11-01T12:00:00Z",
+      "highlights": ["first highlight", "second highlight"],
+      "text": "text must not win over highlights",
+      "summary": "summary must not win over highlights"
+    },
+    {
+      "title": "Fallback row",
+      "url": "https://example.invalid/fallback",
+      "publishedDate": "2026-10-20T08:30:00Z",
+      "highlights": [],
+      "text": "text fallback",
+      "summary": "summary fallback"
+    }
+  ],
+  "costDollars": {
+    "total": 0.001234
+  }
+}

@@ -1,0 +1,3 @@
+# Vite uses esbuild's platform package; no install-time scripts are needed.
+allowBuilds:
+  esbuild: false

@@ -1,0 +1,5 @@
+{
+  "formatVersion":1,
+  "conversations":[{"id":"known","title":"Known source","serverIdentifier":"https://example.invalid/prefix","createdAt":100,"updatedAt":110}],
+  "preferences":[{"serverIdentifier":"https://example.invalid/prefix","modelID":"synthetic","reasoningEffort":"high"}]
+}

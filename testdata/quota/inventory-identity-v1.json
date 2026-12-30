@@ -1,0 +1,606 @@
+{
+  "schemaVersion": 1,
+  "fixture": "quota.inventory-identity.v1",
+  "description": "Offline golden vectors for auth-files inventory roots, account identity precedence, exact integer identity handling, Codex nested identity extraction, status separation, and display-name precedence.",
+  "invariants": [
+    "INV-008"
+  ],
+  "sourceAnchors": [
+    "docs/CONTRACTS.md#inv-008",
+    "docs/source-extract/01-core-quota-cap.md#42-账号身份字段去重与非法整数拒绝"
+  ],
+  "decodingRequirements": {
+    "payload": "cases[].input is the exact auth-files response payload; consumers must preserve raw number lexemes or use an exact JSON number representation while decoding it",
+    "identityPrecedence": "id ?? name ?? auth_index/authIndex/AuthIndex; an invalid identity field is a batch rejection and never falls back to a later field",
+    "integerIdentity": "only original integer number tokens with absolute value <= 9007199254740991 are accepted; string identities are preserved byte-for-byte",
+    "batchSemantics": "any invalid entry or duplicate final account id rejects the entire inventory"
+  },
+  "expectedAccountSchema": {
+    "id": "final exact account identifier as a string",
+    "displayName": "label ?? email ?? name ?? id",
+    "provider": "provider ?? type ?? unknown",
+    "email": "non-empty email string or null",
+    "authIndex": "auth_index/authIndex/AuthIndex as an exact string when present, otherwise null",
+    "disabled": "disabled flag, including status=disabled fallback",
+    "unavailable": "unavailable flag, tracked independently from disabled",
+    "codexAccountID": "exact Codex account id or null",
+    "plan": "Codex plan type or null"
+  },
+  "projectionNote": "each expected account is a logical test projection combining the domain account with entry-level codexAccountID metadata; input label is consumed by displayName precedence and is not itself a retained output field",
+  "cases": [
+    {
+      "id": "accept-array-root-and-id-precedence",
+      "input": [
+        {
+          "id": "id-wins",
+          "name": "name-must-not-win",
+          "auth_index": "auth-for-api-call",
+          "provider": "codex",
+          "label": "Primary Label"
+        },
+        {
+          "name": "name-wins",
+          "authIndex": "auth-index-compat",
+          "provider": "plugin",
+          "email": "user@example.test"
+        },
+        {
+          "AuthIndex": "auth-index-wins",
+          "type": "xai"
+        },
+        {
+          "auth_index": "snake-auth-index-wins",
+          "provider": "custom"
+        }
+      ],
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "id-wins",
+            "displayName": "Primary Label",
+            "provider": "codex",
+            "email": null,
+            "authIndex": "auth-for-api-call",
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "name-wins",
+            "displayName": "user@example.test",
+            "provider": "plugin",
+            "email": "user@example.test",
+            "authIndex": "auth-index-compat",
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "auth-index-wins",
+            "displayName": "auth-index-wins",
+            "provider": "xai",
+            "email": null,
+            "authIndex": "auth-index-wins",
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "snake-auth-index-wins",
+            "displayName": "snake-auth-index-wins",
+            "provider": "custom",
+            "email": null,
+            "authIndex": "snake-auth-index-wins",
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "accept-object-files-root-with-observed-at",
+      "input": {
+        "observed_at": 1900000000,
+        "files": [
+          {
+            "id": "object-root-account",
+            "type": "plugin",
+            "label": "Object Root"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "object-root-account",
+            "displayName": "Object Root",
+            "provider": "plugin",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          }
+        ],
+        "assertions": [
+          "the object root is legal",
+          "root observed_at does not create or mutate account identity"
+        ]
+      }
+    },
+    {
+      "id": "accept-empty-files-list-is-zero-accounts",
+      "input": {
+        "files": []
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [],
+        "assertions": [
+          "an empty account list is legal and is not an error"
+        ]
+      }
+    },
+    {
+      "id": "accept-safe-integer-boundaries-and-large-string-id",
+      "input": {
+        "files": [
+          {
+            "id": 9007199254740991,
+            "provider": "codex"
+          },
+          {
+            "id": -9007199254740991,
+            "provider": "xai"
+          },
+          {
+            "id": "9007199254740992",
+            "provider": "plugin"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "9007199254740991",
+            "displayName": "9007199254740991",
+            "provider": "codex",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "-9007199254740991",
+            "displayName": "-9007199254740991",
+            "provider": "xai",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "9007199254740992",
+            "displayName": "9007199254740992",
+            "provider": "plugin",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          }
+        ],
+        "assertions": [
+          "numeric ids at +/- (2^53 - 1) remain exact",
+          "the larger string id is not converted to a binary floating-point number"
+        ]
+      }
+    },
+    {
+      "id": "reject-numeric-id-2pow53-even-when-name-is-valid",
+      "input": {
+        "files": [
+          {
+            "id": 9007199254740992,
+            "name": "valid-name-must-not-be-used"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "rejectEntireInventory",
+        "error": "invalidResponse",
+        "reason": "unsafe-numeric-identity",
+        "mustNotFallbackTo": "valid-name-must-not-be-used"
+      }
+    },
+    {
+      "id": "reject-float-written-id-42dot0-even-when-name-is-valid",
+      "input": {
+        "files": [
+          {
+            "id": 42.0,
+            "name": "valid-name-must-not-be-used"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "rejectEntireInventory",
+        "error": "invalidResponse",
+        "reason": "non-integer-number-identity",
+        "numberLexeme": "42.0",
+        "mustNotFallbackTo": "valid-name-must-not-be-used"
+      }
+    },
+    {
+      "id": "reject-exponent-written-id-4dot2e1-even-when-name-is-valid",
+      "input": {
+        "files": [
+          {
+            "id": 4.2e1,
+            "name": "valid-name-must-not-be-used"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "rejectEntireInventory",
+        "error": "invalidResponse",
+        "reason": "non-integer-number-identity",
+        "numberLexeme": "4.2e1",
+        "mustNotFallbackTo": "valid-name-must-not-be-used"
+      }
+    },
+    {
+      "id": "reject-boolean-id-even-when-name-is-valid",
+      "input": {
+        "files": [
+          {
+            "id": true,
+            "name": "valid-name-must-not-be-used"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "rejectEntireInventory",
+        "error": "invalidResponse",
+        "reason": "boolean-identity",
+        "mustNotFallbackTo": "valid-name-must-not-be-used"
+      }
+    },
+    {
+      "id": "reject-entry-missing-id-name-and-auth-index",
+      "input": {
+        "files": [
+          {
+            "provider": "codex",
+            "email": "no-identity@example.test"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "rejectEntireInventory",
+        "error": "invalidResponse",
+        "reason": "missing-all-identity-fields"
+      }
+    },
+    {
+      "id": "reject-duplicate-final-account-id",
+      "input": {
+        "files": [
+          {
+            "id": "duplicate-final-id",
+            "provider": "codex"
+          },
+          {
+            "name": "duplicate-final-id",
+            "provider": "plugin"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "rejectEntireInventory",
+        "error": "invalidResponse",
+        "reason": "duplicate-final-account-id",
+        "assertions": [
+          "the whole batch is rejected; neither duplicate account may be retained partially"
+        ]
+      }
+    },
+    {
+      "id": "accept-codex-account-id-from-top-level-id-token",
+      "input": {
+        "files": [
+          {
+            "id": "codex-top-level-token",
+            "provider": "codex",
+            "id_token": {
+              "chatgpt_account_id": "acct-synthetic-top",
+              "plan_type": "pro"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "codex-top-level-token",
+            "displayName": "codex-top-level-token",
+            "provider": "codex",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": "acct-synthetic-top",
+            "plan": "pro"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accept-codex-account-id-from-metadata-id-token",
+      "input": {
+        "files": [
+          {
+            "id": "codex-metadata-token",
+            "provider": "codex",
+            "metadata": {
+              "id_token": {
+                "chatgpt_account_id": "acct-synthetic-metadata",
+                "plan_type": "team"
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "codex-metadata-token",
+            "displayName": "codex-metadata-token",
+            "provider": "codex",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": "acct-synthetic-metadata",
+            "plan": "team"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accept-codex-account-id-from-direct-metadata",
+      "input": {
+        "files": [
+          {
+            "id": "codex-metadata-direct",
+            "provider": "codex",
+            "metadata": {
+              "chatgpt_account_id": "acct-synthetic-metadata-direct",
+              "plan_type": "plus"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "codex-metadata-direct",
+            "displayName": "codex-metadata-direct",
+            "provider": "codex",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": "acct-synthetic-metadata-direct",
+            "plan": "plus"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accept-codex-account-id-from-attributes",
+      "input": {
+        "files": [
+          {
+            "id": "codex-attributes-direct",
+            "provider": "codex",
+            "attributes": {
+              "chatgpt_account_id": "acct-synthetic-attributes",
+              "plan_type": "business"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "codex-attributes-direct",
+            "displayName": "codex-attributes-direct",
+            "provider": "codex",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": "acct-synthetic-attributes",
+            "plan": "business"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accept-disabled-and-unavailable-as-independent-states",
+      "input": {
+        "files": [
+          {
+            "id": "disabled-only",
+            "disabled": true,
+            "unavailable": false
+          },
+          {
+            "id": "unavailable-only",
+            "disabled": false,
+            "unavailable": true
+          },
+          {
+            "id": "status-disabled-fallback",
+            "status": "disabled"
+          },
+          {
+            "id": "disabled-and-unavailable",
+            "disabled": true,
+            "unavailable": true
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "disabled-only",
+            "displayName": "disabled-only",
+            "provider": "unknown",
+            "email": null,
+            "authIndex": null,
+            "disabled": true,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "unavailable-only",
+            "displayName": "unavailable-only",
+            "provider": "unknown",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": true,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "status-disabled-fallback",
+            "displayName": "status-disabled-fallback",
+            "provider": "unknown",
+            "email": null,
+            "authIndex": null,
+            "disabled": true,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "disabled-and-unavailable",
+            "displayName": "disabled-and-unavailable",
+            "provider": "unknown",
+            "email": null,
+            "authIndex": null,
+            "disabled": true,
+            "unavailable": true,
+            "codexAccountID": null,
+            "plan": null
+          }
+        ],
+        "assertions": [
+          "disabled and unavailable are separate bits",
+          "status=disabled is a disabled fallback when no explicit disabled boolean exists",
+          "when both bits are true, presentation may prioritize disabled without erasing unavailable"
+        ]
+      }
+    },
+    {
+      "id": "accept-display-name-priority-label-email-name-id",
+      "input": {
+        "files": [
+          {
+            "id": "display-label-id",
+            "label": "Label Wins",
+            "email": "label@example.test",
+            "name": "name-loses"
+          },
+          {
+            "id": "display-email-id",
+            "email": "email@example.test",
+            "name": "name-loses"
+          },
+          {
+            "name": "Name Wins"
+          },
+          {
+            "id": "display-id-fallback"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "accounts": [
+          {
+            "id": "display-label-id",
+            "displayName": "Label Wins",
+            "provider": "unknown",
+            "email": "label@example.test",
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "display-email-id",
+            "displayName": "email@example.test",
+            "provider": "unknown",
+            "email": "email@example.test",
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "Name Wins",
+            "displayName": "Name Wins",
+            "provider": "unknown",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          },
+          {
+            "id": "display-id-fallback",
+            "displayName": "display-id-fallback",
+            "provider": "unknown",
+            "email": null,
+            "authIndex": null,
+            "disabled": false,
+            "unavailable": false,
+            "codexAccountID": null,
+            "plan": null
+          }
+        ],
+        "assertions": [
+          "name wins account id when id is absent",
+          "displayName independently uses label ?? email ?? name ?? final id"
+        ]
+      }
+    }
+  ]
+}

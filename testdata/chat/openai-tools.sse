@@ -1,0 +1,7 @@
+data: {"choices":[{"index":1,"delta":{"content":"ignore","tool_calls":[{"index":5,"id":"ignore"}]}},{"index":0,"delta":{"reasoning":"UI only","reasoning_content":"pl","content":"checking","tool_calls":[{"index":1,"id":"b","type":"function","function":{"name":"look"}},{"index":0,"id":"a","type":"function","function":{"name":"look","arguments":"{\"q\":"}}]}}]}
+
+data: {"choices":[{"index":0,"delta":{"reasoning_content":"an","tool_calls":[{"index":0,"function":{"name":"up","arguments":"1}"}},{"index":1,"function":{"name":"up","arguments":""}}]},"finish_reason":"tool_calls"}]}
+
+data: {"choices":[],"usage":{"completion_tokens":4}}
+
+data: [DONE]

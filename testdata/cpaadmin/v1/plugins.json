@@ -1,0 +1,139 @@
+{
+  "plugins_enabled": true,
+  "plugins_dir": "plugins",
+  "plugins": [
+    {
+      "id": "cap-token-usage-tracker",
+      "path": "plugins/cap-token-usage-tracker.exe",
+      "configured": true,
+      "registered": true,
+      "enabled": true,
+      "effective_enabled": true,
+      "supports_oauth": false,
+      "oauth_provider": "",
+      "supports_quota": false,
+      "logo": "",
+      "config_fields": [
+        {
+          "name": "retention_days",
+          "type": "integer",
+          "enum_values": [],
+          "description": "Synthetic retention setting."
+        }
+      ],
+      "menus": [
+        {
+          "path": "/plugins/cap-token-usage-tracker",
+          "menu": "Token Usage",
+          "description": "Synthetic token usage statistics."
+        }
+      ],
+      "metadata": {
+        "name": "CAP Token Usage Tracker",
+        "version": "1.4.0",
+        "author": "synthetic-author",
+        "github_repository": "https://plugins.example.invalid/cap-token-usage-tracker",
+        "logo": "",
+        "config_fields": [
+          {
+            "name": "retention_days",
+            "type": "integer",
+            "enum_values": [],
+            "description": "Synthetic retention setting."
+          }
+        ]
+      }
+    },
+    {
+      "id": "codex-fast-suffix",
+      "path": "plugins/codex-fast-suffix.exe",
+      "configured": true,
+      "registered": true,
+      "enabled": true,
+      "effective_enabled": true,
+      "supports_oauth": false,
+      "oauth_provider": "",
+      "supports_quota": false,
+      "logo": "",
+      "config_fields": [
+        {
+          "name": "suffix",
+          "type": "string",
+          "enum_values": [],
+          "description": "Synthetic model suffix."
+        }
+      ],
+      "menus": [],
+      "metadata": {
+        "name": "Codex Fast Suffix",
+        "version": "0.8.1",
+        "author": "synthetic-author",
+        "github_repository": "https://plugins.example.invalid/codex-fast-suffix",
+        "logo": "",
+        "config_fields": [
+          {
+            "name": "suffix",
+            "type": "string",
+            "enum_values": [],
+            "description": "Synthetic model suffix."
+          }
+        ]
+      }
+    },
+    {
+      "id": "freetier2api",
+      "path": "plugins/freetier2api.exe",
+      "configured": true,
+      "registered": true,
+      "enabled": false,
+      "effective_enabled": false,
+      "supports_oauth": true,
+      "oauth_provider": "freetier",
+      "supports_quota": true,
+      "quota_provider": "freetier",
+      "logo": "",
+      "config_fields": [
+        {
+          "name": "api_key",
+          "type": "string",
+          "enum_values": [],
+          "description": "Synthetic upstream API key."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "enum_values": [
+            "safe",
+            "fast"
+          ],
+          "description": "Synthetic mode."
+        }
+      ],
+      "menus": [],
+      "metadata": {
+        "name": "FreeTier2API",
+        "version": "2.1.0",
+        "author": "synthetic-author",
+        "github_repository": "https://plugins.example.invalid/freetier2api",
+        "logo": "",
+        "config_fields": [
+          {
+            "name": "api_key",
+            "type": "string",
+            "enum_values": [],
+            "description": "Synthetic upstream API key."
+          },
+          {
+            "name": "mode",
+            "type": "enum",
+            "enum_values": [
+              "safe",
+              "fast"
+            ],
+            "description": "Synthetic mode."
+          }
+        ]
+      }
+    }
+  ]
+}

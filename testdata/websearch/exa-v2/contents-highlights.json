@@ -1,0 +1,5 @@
+{
+  "results": [{"title":"Example", "url":"https://example.org/page", "text":"plain text", "highlights":["first","second"]}],
+  "statuses": [{"id":"https://example.org/page", "status":"success"}],
+  "costDollars": {"total":0.00125}
+}

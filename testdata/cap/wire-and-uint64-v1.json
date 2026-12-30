@@ -1,0 +1,1318 @@
+{
+  "schemaVersion": 1,
+  "fixture": "cap.wire-and-uint64.v1",
+  "description": "Offline golden vectors for CAP wire DTO required-field validation, exact UInt64 wire boundaries, invalid numeric tokens, and column-wise nullable UInt64 sum arithmetic.",
+  "invariants": [
+    "INV-015"
+  ],
+  "sourceAnchors": [
+    "docs/CONTRACTS.md#inv-015",
+    "docs/CONTRACTS.md#2-cap同一窗口不等于同一数据库快照",
+    "docs/source-extract/01-core-quota-cap.md#54-wire-dto-字段与-uint64-精度边界"
+  ],
+  "decodingRequirements": {
+    "wireKeys": "wireDTO and uint64Wire inputs use exact snake_case wire keys. Expected projections use domain camelCase names.",
+    "requiredFields": "a required field is rejected both when absent and when explicitly null; absent optional fields project to null. No required missing value may be replaced by zero, an empty string, or an empty object unless the upstream object itself is legal.",
+    "uint64": "UInt64 positions accept only integer JSON number tokens in 0...18446744073709551615. They are not limited to 2^53-1. Expected UInt64 values are decimal strings so consumers never pass through binary floating point.",
+    "numberLexemes": "uint64-reject-float-written-42dot0 and uint64-reject-exponent-1e5 depend on the original JSON number token. Consumers must preserve number lexemes or use a decoder that rejects fractional/exponent tokens for UInt64 positions.",
+    "counterSum": "counterSum cases exercise only the additive UInt64 columns inputTokens/outputTokens/reasoningTokens/cachedTokens/cacheReadTokens/cacheCreationTokens/totalTokens/totalLatencyNs/totalTtftNs. A missing/null item or overflow makes exactly that column null; other columns are unaffected. Row-count and failed-count semantics are covered by cap.sampling-and-aggregation.v1."
+  },
+  "caseSchemas": {
+    "wireDTO": "response + exact input payload -> accept with exact logical projection or reject invalidResponse with stable field path. Empty arrays are legal only where the field itself is required but has no minimum length.",
+    "uint64Wire": "input.object is a CAP request-like wire object containing UInt64 positions. Accept cases assert decimal-string values; reject cases assert invalidResponse and the offending field.",
+    "counterSum": "input.rows are flat counter rows. expect.sums contains every additive camelCase counter key as a decimal string or null."
+  },
+  "cases": [
+    {
+      "id": "wire-accept-management-stats-summary-only",
+      "suite": "wireDTO",
+      "response": "managementStats",
+      "input": {
+        "summary": {}
+      },
+      "expect": {
+        "outcome": "accept",
+        "projection": {
+          "summary": {
+            "requests": null,
+            "failedRequests": null,
+            "inputTokens": null,
+            "outputTokens": null,
+            "reasoningTokens": null,
+            "cachedTokens": null,
+            "cacheReadTokens": null,
+            "cacheCreationTokens": null,
+            "totalTokens": null,
+            "totalLatencyNs": null,
+            "totalTtftNs": null,
+            "latencySamples": null,
+            "ttftSamples": null
+          }
+        },
+        "assertions": [
+          "management stats is legal with summary alone",
+          "all other top-level management stats fields are optional"
+        ]
+      }
+    },
+    {
+      "id": "wire-accept-initial-minimal-without-retained-since",
+      "suite": "wireDTO",
+      "response": "initial",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "last_used": "2026-03-31T14:24:00Z",
+        "bucket_seconds": 300,
+        "summary": {
+          "requests": 2,
+          "failed_requests": 1,
+          "input_tokens": 170,
+          "output_tokens": 90,
+          "total_tokens": 260
+        },
+        "models": [],
+        "series": [],
+        "sources": [
+          "synthetic-codex"
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "projection": {
+          "schemaVersion": 1,
+          "generatedAt": "2026-03-31T14:25:00Z",
+          "range": "custom",
+          "retainedSince": null,
+          "lastUsed": "2026-03-31T14:24:00Z",
+          "bucketSeconds": "300",
+          "summary": {
+            "requests": "2",
+            "failedRequests": "1",
+            "inputTokens": "170",
+            "outputTokens": "90",
+            "reasoningTokens": null,
+            "cachedTokens": null,
+            "cacheReadTokens": null,
+            "cacheCreationTokens": null,
+            "totalTokens": "260",
+            "totalLatencyNs": null,
+            "totalTtftNs": null,
+            "latencySamples": null,
+            "ttftSamples": null
+          },
+          "models": [],
+          "series": [],
+          "sources": [
+            "synthetic-codex"
+          ]
+        },
+        "assertions": [
+          "initial requires all listed non-retention fields",
+          "omitted retained_since remains null rather than a fabricated timestamp"
+        ]
+      }
+    },
+    {
+      "id": "wire-accept-trends-minimal",
+      "suite": "wireDTO",
+      "response": "trends",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "bucket_seconds": 300,
+        "model_series": []
+      },
+      "expect": {
+        "outcome": "accept",
+        "projection": {
+          "schemaVersion": 1,
+          "generatedAt": "2026-03-31T14:25:00Z",
+          "range": "custom",
+          "bucketSeconds": "300",
+          "modelSeries": []
+        },
+        "assertions": [
+          "an empty model_series array is a legal minimal trends response"
+        ]
+      }
+    },
+    {
+      "id": "wire-accept-groups-minimal-row-flat-counters",
+      "suite": "wireDTO",
+      "response": "groups",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "total": 1,
+        "items": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-model",
+            "requests": 2,
+            "failed_requests": 1,
+            "total_tokens": 260
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "projection": {
+          "schemaVersion": 1,
+          "generatedAt": "2026-03-31T14:25:00Z",
+          "range": "custom",
+          "total": 1,
+          "items": [
+            {
+              "provider": "synthetic-openai",
+              "model": "synthetic-model",
+              "hour": null,
+              "executorType": null,
+              "alias": null,
+              "source": null,
+              "authType": null,
+              "serviceTier": null,
+              "reasoningEffort": null,
+              "averageLatencyNs": null,
+              "averageTtftNs": null,
+              "counters": {
+                "requests": "2",
+                "failedRequests": "1",
+                "inputTokens": null,
+                "outputTokens": null,
+                "reasoningTokens": null,
+                "cachedTokens": null,
+                "cacheReadTokens": null,
+                "cacheCreationTokens": null,
+                "totalTokens": "260",
+                "totalLatencyNs": null,
+                "totalTtftNs": null,
+                "latencySamples": null,
+                "ttftSamples": null
+              }
+            }
+          ]
+        },
+        "assertions": [
+          "group rows decode counters from the same flat object rather than a nested counters object"
+        ]
+      }
+    },
+    {
+      "id": "wire-accept-costs-minimal-flat-amounts",
+      "suite": "wireDTO",
+      "response": "costs",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "currency": "USD",
+        "estimate_basis": "current_price_book",
+        "price_book_revision": 3,
+        "summary": {
+          "requests": 2,
+          "priced_requests": 1,
+          "unpriced_requests": 1,
+          "total_usd": 0.25
+        },
+        "models": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-model",
+            "requests": 1,
+            "priced_requests": 1,
+            "unpriced_requests": 0,
+            "input_usd": 0.1,
+            "output_usd": 0.15,
+            "total_usd": 0.25
+          }
+        ],
+        "series": [],
+        "missing_prices": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-unpriced",
+            "requests": 1
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "projection": {
+          "schemaVersion": 1,
+          "generatedAt": "2026-03-31T14:25:00Z",
+          "range": "custom",
+          "currency": "USD",
+          "estimateBasis": "current_price_book",
+          "priceBookRevision": "3",
+          "summary": {
+            "requests": "2",
+            "pricedRequests": "1",
+            "unpricedRequests": "1",
+            "inputUsd": null,
+            "outputUsd": null,
+            "cacheReadUsd": null,
+            "cacheCreationUsd": null,
+            "totalUsd": 0.25
+          },
+          "models": [
+            {
+              "provider": "synthetic-openai",
+              "model": "synthetic-model",
+              "hour": null,
+              "amounts": {
+                "requests": "1",
+                "pricedRequests": "1",
+                "unpricedRequests": "0",
+                "inputUsd": 0.1,
+                "outputUsd": 0.15,
+                "cacheReadUsd": null,
+                "cacheCreationUsd": null,
+                "totalUsd": 0.25
+              }
+            }
+          ],
+          "series": [],
+          "missingPrices": [
+            {
+              "provider": "synthetic-openai",
+              "model": "synthetic-unpriced",
+              "requests": "1"
+            }
+          ]
+        },
+        "assertions": [
+          "cost amounts decode from flat fields on summary and item objects",
+          "missing price rows retain exact provider/model/requests"
+        ]
+      }
+    },
+    {
+      "id": "wire-accept-requests-minimal-empty-item",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "total": 1,
+        "offset": 0,
+        "limit": 500,
+        "items": [
+          {}
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "projection": {
+          "generatedAt": null,
+          "range": null,
+          "priceBookRevision": null,
+          "total": 1,
+          "offset": 0,
+          "limit": 500,
+          "items": [
+            {
+              "sequence": null,
+              "requests": null,
+              "failedRequests": null,
+              "inputTokens": null,
+              "outputTokens": null,
+              "reasoningTokens": null,
+              "cachedTokens": null,
+              "cacheReadTokens": null,
+              "cacheCreationTokens": null,
+              "totalTokens": null,
+              "latencyNs": null,
+              "ttftNs": null,
+              "generationNs": null,
+              "time": null,
+              "result": null,
+              "model": null,
+              "provider": null,
+              "executorType": null,
+              "alias": null,
+              "source": null,
+              "authType": null,
+              "serviceTier": null,
+              "reasoningEffort": null,
+              "stream": null,
+              "failed": null,
+              "cacheHit": null,
+              "failureStatus": null,
+              "tps": null,
+              "endToEndTps": null
+            }
+          ]
+        },
+        "assertions": [
+          "requests requires only total/offset/limit/items at top level",
+          "an item with every optional field absent is legal"
+        ]
+      }
+    },
+    {
+      "id": "wire-reject-management-stats-missing-summary",
+      "suite": "wireDTO",
+      "response": "managementStats",
+      "input": {},
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "summary",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-management-stats-null-summary",
+      "suite": "wireDTO",
+      "response": "managementStats",
+      "input": {
+        "summary": null
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "summary",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-initial-missing-summary",
+      "suite": "wireDTO",
+      "response": "initial",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "last_used": "2026-03-31T14:24:00Z",
+        "bucket_seconds": 300,
+        "models": [],
+        "series": [],
+        "sources": [
+          "synthetic-codex"
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "summary",
+        "assertions": [
+          "unlike management stats, initial summary is required"
+        ]
+      }
+    },
+    {
+      "id": "wire-reject-initial-null-models",
+      "suite": "wireDTO",
+      "response": "initial",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "last_used": "2026-03-31T14:24:00Z",
+        "bucket_seconds": 300,
+        "summary": {
+          "requests": 2,
+          "failed_requests": 1,
+          "input_tokens": 170,
+          "output_tokens": 90,
+          "total_tokens": 260
+        },
+        "models": null,
+        "series": [],
+        "sources": [
+          "synthetic-codex"
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "models",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-initial-null-generated-at",
+      "suite": "wireDTO",
+      "response": "initial",
+      "input": {
+        "schema_version": 1,
+        "generated_at": null,
+        "range": "custom",
+        "last_used": "2026-03-31T14:24:00Z",
+        "bucket_seconds": 300,
+        "summary": {
+          "requests": 2,
+          "failed_requests": 1,
+          "input_tokens": 170,
+          "output_tokens": 90,
+          "total_tokens": 260
+        },
+        "models": [],
+        "series": [],
+        "sources": [
+          "synthetic-codex"
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "generated_at",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-trends-missing-model-series",
+      "suite": "wireDTO",
+      "response": "trends",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "bucket_seconds": 300
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "model_series",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-trends-null-bucket-seconds",
+      "suite": "wireDTO",
+      "response": "trends",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "bucket_seconds": null,
+        "model_series": []
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "bucket_seconds",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-groups-missing-total",
+      "suite": "wireDTO",
+      "response": "groups",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "items": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-model",
+            "requests": 2,
+            "failed_requests": 1,
+            "total_tokens": 260
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "total",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-groups-null-items",
+      "suite": "wireDTO",
+      "response": "groups",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "total": 1,
+        "items": null
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "items",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-costs-missing-summary",
+      "suite": "wireDTO",
+      "response": "costs",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "currency": "USD",
+        "estimate_basis": "current_price_book",
+        "price_book_revision": 3,
+        "models": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-model",
+            "requests": 1,
+            "priced_requests": 1,
+            "unpriced_requests": 0,
+            "input_usd": 0.1,
+            "output_usd": 0.15,
+            "total_usd": 0.25
+          }
+        ],
+        "series": [],
+        "missing_prices": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-unpriced",
+            "requests": 1
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "summary",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-costs-item-missing-provider",
+      "suite": "wireDTO",
+      "response": "costs",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "currency": "USD",
+        "estimate_basis": "current_price_book",
+        "price_book_revision": 3,
+        "summary": {
+          "requests": 2,
+          "priced_requests": 1,
+          "unpriced_requests": 1,
+          "total_usd": 0.25
+        },
+        "models": [
+          {
+            "model": "synthetic-model",
+            "requests": 1,
+            "priced_requests": 1,
+            "unpriced_requests": 0,
+            "input_usd": 0.1,
+            "output_usd": 0.15,
+            "total_usd": 0.25
+          }
+        ],
+        "series": [],
+        "missing_prices": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-unpriced",
+            "requests": 1
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "models[0].provider",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-costs-item-missing-model",
+      "suite": "wireDTO",
+      "response": "costs",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "currency": "USD",
+        "estimate_basis": "current_price_book",
+        "price_book_revision": 3,
+        "summary": {
+          "requests": 2,
+          "priced_requests": 1,
+          "unpriced_requests": 1,
+          "total_usd": 0.25
+        },
+        "models": [
+          {
+            "provider": "synthetic-openai",
+            "requests": 1,
+            "priced_requests": 1,
+            "unpriced_requests": 0,
+            "input_usd": 0.1,
+            "output_usd": 0.15,
+            "total_usd": 0.25
+          }
+        ],
+        "series": [],
+        "missing_prices": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-unpriced",
+            "requests": 1
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "models[0].model",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-costs-missing-price-missing-requests",
+      "suite": "wireDTO",
+      "response": "costs",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "currency": "USD",
+        "estimate_basis": "current_price_book",
+        "price_book_revision": 3,
+        "summary": {
+          "requests": 2,
+          "priced_requests": 1,
+          "unpriced_requests": 1,
+          "total_usd": 0.25
+        },
+        "models": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-model",
+            "requests": 1,
+            "priced_requests": 1,
+            "unpriced_requests": 0,
+            "input_usd": 0.1,
+            "output_usd": 0.15,
+            "total_usd": 0.25
+          }
+        ],
+        "series": [],
+        "missing_prices": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-unpriced"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "missing_prices[0].requests",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-costs-null-price-book-revision",
+      "suite": "wireDTO",
+      "response": "costs",
+      "input": {
+        "schema_version": 1,
+        "generated_at": "2026-03-31T14:25:00Z",
+        "range": "custom",
+        "currency": "USD",
+        "estimate_basis": "current_price_book",
+        "price_book_revision": null,
+        "summary": {
+          "requests": 2,
+          "priced_requests": 1,
+          "unpriced_requests": 1,
+          "total_usd": 0.25
+        },
+        "models": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-model",
+            "requests": 1,
+            "priced_requests": 1,
+            "unpriced_requests": 0,
+            "input_usd": 0.1,
+            "output_usd": 0.15,
+            "total_usd": 0.25
+          }
+        ],
+        "series": [],
+        "missing_prices": [
+          {
+            "provider": "synthetic-openai",
+            "model": "synthetic-unpriced",
+            "requests": 1
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "price_book_revision",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-requests-missing-total",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "offset": 0,
+        "limit": 500,
+        "items": [
+          {}
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "total",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-requests-missing-offset",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "total": 1,
+        "limit": 500,
+        "items": [
+          {}
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "offset",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-requests-missing-limit",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "total": 1,
+        "offset": 0,
+        "items": [
+          {}
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "limit",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-requests-missing-items",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "total": 1,
+        "offset": 0,
+        "limit": 500
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "items",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-requests-null-items",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "total": 1,
+        "offset": 0,
+        "limit": 500,
+        "items": null
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "items",
+        "assertions": []
+      }
+    },
+    {
+      "id": "wire-reject-requests-null-offset",
+      "suite": "wireDTO",
+      "response": "requests",
+      "input": {
+        "total": 1,
+        "offset": null,
+        "limit": 500,
+        "items": [
+          {}
+        ]
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "required-field-missing-or-null",
+        "field": "offset",
+        "assertions": []
+      }
+    },
+    {
+      "id": "uint64-accept-sequence-zero",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "sequence": 0
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "values": {
+          "sequence": "0"
+        },
+        "assertions": [
+          "zero is a known UInt64 value, not an absent value"
+        ]
+      }
+    },
+    {
+      "id": "uint64-accept-safe-integer-max",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "output_tokens": 9007199254740991
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "values": {
+          "outputTokens": "9007199254740991"
+        },
+        "assertions": [
+          "2^53-1 remains exact"
+        ]
+      }
+    },
+    {
+      "id": "uint64-accept-above-safe-integer-plus-one",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "sequence": 9007199254740993
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "values": {
+          "sequence": "9007199254740993"
+        },
+        "assertions": [
+          "CAP UInt64 is not limited to the account-identity safe-integer range",
+          "2^53+1 must not round to 9007199254740992"
+        ]
+      }
+    },
+    {
+      "id": "uint64-accept-max-in-sequence-and-counters",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "sequence": 18446744073709551615,
+          "output_tokens": 18446744073709551615,
+          "total_tokens": 18446744073709551615
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "values": {
+          "sequence": "18446744073709551615",
+          "outputTokens": "18446744073709551615",
+          "totalTokens": "18446744073709551615"
+        },
+        "assertions": [
+          "UInt64.max round-trips as the exact decimal string 18446744073709551615"
+        ]
+      }
+    },
+    {
+      "id": "uint64-reject-negative-one",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "sequence": -1
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "negative-uint64",
+        "field": "sequence",
+        "assertions": []
+      }
+    },
+    {
+      "id": "uint64-reject-overflow-2pow64",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "output_tokens": 18446744073709551616
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "uint64-overflow",
+        "field": "output_tokens",
+        "assertions": []
+      }
+    },
+    {
+      "id": "uint64-reject-fractional-1dot5",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "input_tokens": 1.5
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "non-integer-number",
+        "field": "input_tokens",
+        "assertions": []
+      }
+    },
+    {
+      "id": "uint64-reject-float-written-42dot0",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "total_tokens": 42.0
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "non-integer-number-lexeme",
+        "field": "total_tokens",
+        "assertions": [
+          "42.0 is mathematically integral but is not an integer JSON number token for the UInt64 wire position"
+        ]
+      }
+    },
+    {
+      "id": "uint64-reject-exponent-1e5",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "latency_ns": 1e5
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "non-integer-number-lexeme",
+        "field": "latency_ns",
+        "assertions": [
+          "the raw wire token is 1e5, not the decimal integer 100000"
+        ]
+      }
+    },
+    {
+      "id": "uint64-reject-boolean",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "failed_requests": true
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "boolean-token",
+        "field": "failed_requests",
+        "assertions": []
+      }
+    },
+    {
+      "id": "uint64-reject-string",
+      "suite": "uint64Wire",
+      "input": {
+        "object": {
+          "sequence": "42"
+        }
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "string-token",
+        "field": "sequence",
+        "assertions": []
+      }
+    },
+    {
+      "id": "sum-normal-all-additive-columns",
+      "suite": "counterSum",
+      "input": {
+        "rows": [
+          {
+            "input_tokens": 10,
+            "output_tokens": 100,
+            "reasoning_tokens": 5,
+            "cached_tokens": 1,
+            "cache_read_tokens": 2,
+            "cache_creation_tokens": 3,
+            "total_tokens": 119,
+            "total_latency_ns": 2000000000,
+            "total_ttft_ns": 1000000000
+          },
+          {
+            "input_tokens": 20,
+            "output_tokens": 200,
+            "reasoning_tokens": 7,
+            "cached_tokens": 4,
+            "cache_read_tokens": 5,
+            "cache_creation_tokens": 6,
+            "total_tokens": 242,
+            "total_latency_ns": 3000000000,
+            "total_ttft_ns": 1500000000
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "sums": {
+          "inputTokens": "30",
+          "outputTokens": "300",
+          "reasoningTokens": "12",
+          "cachedTokens": "5",
+          "cacheReadTokens": "7",
+          "cacheCreationTokens": "9",
+          "totalTokens": "361",
+          "totalLatencyNs": "5000000000",
+          "totalTtftNs": "2500000000"
+        },
+        "assertions": [
+          "normal column-wise UInt64 addition is exact",
+          "columns are independent even when total_tokens is not a arithmetic combination of token columns"
+        ]
+      }
+    },
+    {
+      "id": "sum-missing-input-only-nulls-input-column",
+      "suite": "counterSum",
+      "input": {
+        "rows": [
+          {
+            "input_tokens": 10,
+            "output_tokens": 100,
+            "reasoning_tokens": 5,
+            "cached_tokens": 1,
+            "cache_read_tokens": 2,
+            "cache_creation_tokens": 3,
+            "total_tokens": 119,
+            "total_latency_ns": 2000000000,
+            "total_ttft_ns": 1000000000
+          },
+          {
+            "output_tokens": 200,
+            "reasoning_tokens": 7,
+            "cached_tokens": 4,
+            "cache_read_tokens": 5,
+            "cache_creation_tokens": 6,
+            "total_tokens": 242,
+            "total_latency_ns": 3000000000,
+            "total_ttft_ns": 1500000000
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "sums": {
+          "inputTokens": null,
+          "outputTokens": "300",
+          "reasoningTokens": "12",
+          "cachedTokens": "5",
+          "cacheReadTokens": "7",
+          "cacheCreationTokens": "9",
+          "totalTokens": "361",
+          "totalLatencyNs": "5000000000",
+          "totalTtftNs": "2500000000"
+        },
+        "assertions": [
+          "one missing input_tokens item makes only inputTokens unknown",
+          "all other columns still sum normally"
+        ]
+      }
+    },
+    {
+      "id": "sum-null-output-only-nulls-output-column",
+      "suite": "counterSum",
+      "input": {
+        "rows": [
+          {
+            "input_tokens": 10,
+            "output_tokens": 100,
+            "reasoning_tokens": 5,
+            "cached_tokens": 1,
+            "cache_read_tokens": 2,
+            "cache_creation_tokens": 3,
+            "total_tokens": 119,
+            "total_latency_ns": 2000000000,
+            "total_ttft_ns": 1000000000
+          },
+          {
+            "input_tokens": 20,
+            "output_tokens": null,
+            "reasoning_tokens": 7,
+            "cached_tokens": 4,
+            "cache_read_tokens": 5,
+            "cache_creation_tokens": 6,
+            "total_tokens": 242,
+            "total_latency_ns": 3000000000,
+            "total_ttft_ns": 1500000000
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "sums": {
+          "inputTokens": "30",
+          "outputTokens": null,
+          "reasoningTokens": "12",
+          "cachedTokens": "5",
+          "cacheReadTokens": "7",
+          "cacheCreationTokens": "9",
+          "totalTokens": "361",
+          "totalLatencyNs": "5000000000",
+          "totalTtftNs": "2500000000"
+        },
+        "assertions": [
+          "an explicit null is a missing additive item",
+          "only outputTokens becomes unknown; other columns are unaffected"
+        ]
+      }
+    },
+    {
+      "id": "sum-overflow-only-nulls-overflowing-column",
+      "suite": "counterSum",
+      "input": {
+        "rows": [
+          {
+            "input_tokens": 18446744073709551615,
+            "output_tokens": 100,
+            "reasoning_tokens": 5,
+            "cached_tokens": 1,
+            "cache_read_tokens": 2,
+            "cache_creation_tokens": 3,
+            "total_tokens": 119,
+            "total_latency_ns": 2000000000,
+            "total_ttft_ns": 1000000000
+          },
+          {
+            "input_tokens": 1,
+            "output_tokens": 200,
+            "reasoning_tokens": 7,
+            "cached_tokens": 4,
+            "cache_read_tokens": 5,
+            "cache_creation_tokens": 6,
+            "total_tokens": 242,
+            "total_latency_ns": 3000000000,
+            "total_ttft_ns": 1500000000
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "sums": {
+          "inputTokens": null,
+          "outputTokens": "300",
+          "reasoningTokens": "12",
+          "cachedTokens": "5",
+          "cacheReadTokens": "7",
+          "cacheCreationTokens": "9",
+          "totalTokens": "361",
+          "totalLatencyNs": "5000000000",
+          "totalTtftNs": "2500000000"
+        },
+        "assertions": [
+          "UInt64.max + 1 overflows",
+          "the overflowing column is unknown while every other column remains exact"
+        ]
+      }
+    },
+    {
+      "id": "sum-zero-values-are-known-zero",
+      "suite": "counterSum",
+      "input": {
+        "rows": [
+          {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_tokens": 0,
+            "cached_tokens": 0,
+            "cache_read_tokens": 0,
+            "cache_creation_tokens": 0,
+            "total_tokens": 0,
+            "total_latency_ns": 0,
+            "total_ttft_ns": 0
+          },
+          {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_tokens": 0,
+            "cached_tokens": 0,
+            "cache_read_tokens": 0,
+            "cache_creation_tokens": 0,
+            "total_tokens": 0,
+            "total_latency_ns": 0,
+            "total_ttft_ns": 0
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "sums": {
+          "inputTokens": "0",
+          "outputTokens": "0",
+          "reasoningTokens": "0",
+          "cachedTokens": "0",
+          "cacheReadTokens": "0",
+          "cacheCreationTokens": "0",
+          "totalTokens": "0",
+          "totalLatencyNs": "0",
+          "totalTtftNs": "0"
+        },
+        "assertions": [
+          "a column of known zero values sums to decimal string 0",
+          "known zero is distinct from unknown null"
+        ]
+      }
+    }
+  ]
+}

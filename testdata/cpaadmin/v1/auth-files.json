@@ -1,0 +1,599 @@
+{
+  "observed_at": "2026-11-30T08:00:00Z",
+  "files": [
+    {
+      "id": "antigravity-oauth-cooling",
+      "auth_index": "b2e5d8c1f4a75002",
+      "name": "antigravity-user@example.invalid.json",
+      "type": "antigravity",
+      "provider": "antigravity",
+      "label": "Claude Antigravity OAuth Cooling",
+      "status": "error",
+      "status_message": "credential_quota",
+      "disabled": false,
+      "unavailable": true,
+      "runtime_only": false,
+      "source": "file",
+      "size": 3560,
+      "success": 84,
+      "failed": 9,
+      "recent_requests": [
+        {
+          "time": "04:50-05:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:00-05:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:10-05:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:20-05:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:30-05:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:40-05:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:50-06:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:00-06:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:10-06:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:20-06:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:30-06:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:40-06:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:50-07:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:00-07:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:10-07:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:20-07:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:30-07:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:40-07:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:50-08:00",
+          "success": 2,
+          "failed": 3
+        },
+        {
+          "time": "08:00-08:10",
+          "success": 0,
+          "failed": 4
+        }
+      ],
+      "quota": {
+        "signals": {}
+      },
+      "email": "antigravity.user@example.invalid",
+      "account_type": "oauth",
+      "account": "antigravity.user@example.invalid",
+      "created_at": "2026-09-15T09:30:00Z",
+      "modtime": "2026-11-30T07:45:00Z",
+      "updated_at": "2026-11-30T07:45:00Z",
+      "last_refresh": "2026-11-30T07:40:00Z",
+      "next_retry_after": "2026-11-30T08:30:00Z",
+      "path": "auths/antigravity-user@example.invalid.json",
+      "priority": 10,
+      "note": "synthetic cooldown fixture",
+      "weight": 2,
+      "cooldowns": [
+        {
+          "scope": "credential",
+          "reason": "credential_quota",
+          "retry_at": "2026-11-30T08:30:00Z",
+          "remaining_seconds": 1800
+        },
+        {
+          "scope": "model",
+          "model_key": "claude-sonnet-4-5",
+          "reason": "quota",
+          "retry_at": "2026-11-30T08:20:00Z",
+          "remaining_seconds": 1200,
+          "backoff_level": 6,
+          "http_status": 429
+        },
+        {
+          "scope": "model",
+          "model_key": "claude-opus-4-5",
+          "reason": "transient_error",
+          "retry_at": "2026-11-30T08:10:00Z",
+          "remaining_seconds": 600,
+          "http_status": 503
+        }
+      ]
+    },
+    {
+      "id": "codex-oauth-primary",
+      "auth_index": "a1f4c9d2e8b64701",
+      "name": "codex-user@example.invalid.json",
+      "type": "codex",
+      "provider": "codex",
+      "label": "Codex OAuth Primary",
+      "status": "active",
+      "status_message": "",
+      "disabled": false,
+      "unavailable": false,
+      "runtime_only": false,
+      "source": "file",
+      "size": 4096,
+      "success": 128,
+      "failed": 2,
+      "recent_requests": [
+        {
+          "time": "04:50-05:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:00-05:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:10-05:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:20-05:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:30-05:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:40-05:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:50-06:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:00-06:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:10-06:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:20-06:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:30-06:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:40-06:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:50-07:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:00-07:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:10-07:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:20-07:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:30-07:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:40-07:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:50-08:00",
+          "success": 5,
+          "failed": 1
+        },
+        {
+          "time": "08:00-08:10",
+          "success": 7,
+          "failed": 0
+        }
+      ],
+      "quota": {
+        "observed_at": "2026-11-30T07:58:00Z",
+        "signals": {
+          "X-Codex-Plan-Type": "pro",
+          "X-Codex-Primary-Used-Percent": "42",
+          "X-Codex-Primary-Window-Minutes": "300",
+          "X-Codex-Primary-Reset-At": "2026-11-30T09:00:00Z"
+        }
+      },
+      "model_quotas": {
+        "gpt-5.1-codex": {
+          "observed_at": "2026-11-30T07:57:30Z",
+          "signals": {
+            "X-Codex-Primary-Used-Percent": "37",
+            "X-Codex-Secondary-Used-Percent": "11",
+            "X-Codex-Secondary-Reset-After-Seconds": "3600"
+          }
+        }
+      },
+      "supports_quota": true,
+      "quota_provider": "codex",
+      "email": "codex.user@example.invalid",
+      "account_type": "oauth",
+      "account": "codex.user@example.invalid",
+      "created_at": "2026-10-01T12:00:00Z",
+      "modtime": "2026-11-30T07:58:00Z",
+      "updated_at": "2026-11-30T07:58:00Z",
+      "last_refresh": "2026-11-30T07:55:00Z",
+      "path": "auths/codex-user@example.invalid.json",
+      "id_token": {
+        "chatgpt_account_id": "acct_canary_0001",
+        "plan_type": "pro",
+        "chatgpt_subscription_active_start": "2026-10-01T00:00:00Z",
+        "chatgpt_subscription_active_until": "2026-12-01T00:00:00Z"
+      },
+      "priority": 20,
+      "note": "synthetic codex oauth fixture",
+      "weight": 5,
+      "websockets": true,
+      "request_retry": 2,
+      "cooldowns": []
+    },
+    {
+      "id": "gemini-oauth-disabled",
+      "auth_index": "c3f6a9b2d5e86003",
+      "name": "gemini-disabled@example.invalid.json",
+      "type": "gemini-cli",
+      "provider": "gemini-cli",
+      "label": "Gemini OAuth Disabled",
+      "status": "disabled",
+      "status_message": "disabled by operator",
+      "disabled": true,
+      "unavailable": false,
+      "runtime_only": false,
+      "source": "file",
+      "size": 2888,
+      "success": 51,
+      "failed": 1,
+      "recent_requests": [
+        {
+          "time": "04:50-05:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:00-05:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:10-05:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:20-05:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:30-05:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:40-05:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:50-06:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:00-06:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:10-06:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:20-06:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:30-06:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:40-06:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:50-07:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:00-07:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:10-07:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:20-07:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:30-07:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:40-07:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:50-08:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "08:00-08:10",
+          "success": 0,
+          "failed": 0
+        }
+      ],
+      "quota": {
+        "signals": {}
+      },
+      "email": "gemini.disabled@example.invalid",
+      "project_id": "synthetic-project-0001",
+      "account_type": "oauth",
+      "account": "gemini.disabled@example.invalid (synthetic-project-0001)",
+      "created_at": "2026-08-01T10:00:00Z",
+      "modtime": "2026-11-20T10:00:00Z",
+      "updated_at": "2026-11-20T10:00:00Z",
+      "last_refresh": "2026-11-19T10:00:00Z",
+      "path": "auths/gemini-disabled@example.invalid.json",
+      "priority": 0,
+      "note": "disabled synthetic account",
+      "weight": 0,
+      "cooldowns": []
+    },
+    {
+      "id": "runtime-openai-compatible-primary",
+      "auth_index": "d4a7b0c3e6f97004",
+      "name": "runtime-openai-compatible-primary",
+      "type": "openai-compatibility",
+      "provider": "openai-compatibility",
+      "label": "Runtime API Key Synthetic",
+      "status": "active",
+      "status_message": "",
+      "disabled": false,
+      "unavailable": false,
+      "runtime_only": true,
+      "source": "memory",
+      "size": 0,
+      "success": 19,
+      "failed": 0,
+      "recent_requests": [
+        {
+          "time": "04:50-05:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:00-05:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:10-05:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:20-05:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:30-05:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:40-05:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "05:50-06:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:00-06:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:10-06:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:20-06:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:30-06:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:40-06:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "06:50-07:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:00-07:10",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:10-07:20",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:20-07:30",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:30-07:40",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:40-07:50",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "07:50-08:00",
+          "success": 0,
+          "failed": 0
+        },
+        {
+          "time": "08:00-08:10",
+          "success": 2,
+          "failed": 0
+        }
+      ],
+      "quota": {
+        "signals": {}
+      },
+      "supports_quota": true,
+      "quota_probe": {
+        "method": "GET",
+        "url": "https://quota.example.invalid/v1/usage",
+        "headers": {
+          "X-Probe-Authorization": "Bearer CANARY_PROBE_HEADER_443322"
+        }
+      },
+      "account_type": "api_key",
+      "account": "CANARY_AUTH_API_KEY_9988776655",
+      "created_at": "2026-11-30T07:00:00Z",
+      "modtime": "2026-11-30T07:59:00Z",
+      "updated_at": "2026-11-30T07:59:00Z",
+      "priority": 30,
+      "note": "runtime-only synthetic api key",
+      "weight": 4,
+      "request_retry": 1,
+      "cooldowns": []
+    }
+  ]
+}

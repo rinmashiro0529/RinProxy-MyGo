@@ -1,0 +1,96 @@
+{
+  "claude-api-key": [
+    {
+      "api-key": "CANARY_CLAUDE_API_KEY_7701",
+      "priority": 10,
+      "weight": 5,
+      "prefix": "team-blue",
+      "base-url": "https://claude-upstream.example.invalid/v1",
+      "proxy-url": "socks5://claudeuser:CANARY_CLAUDE_PROXY_PASS_8899@proxy.example.invalid:1080",
+      "models": [
+        {
+          "name": "claude-sonnet-4-5",
+          "alias": "team-blue/claude-sonnet-4-5",
+          "display-name": "Synthetic Sonnet",
+          "max-context-length": 200000,
+          "force-mapping": true,
+          "is-compat": true,
+          "thinking": {
+            "min": 1024,
+            "max": 32768,
+            "zero_allowed": true,
+            "dynamic_allowed": true,
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "Authorization": "Bearer CANARY_CLAUDE_HDR_6655",
+        "X-Synthetic-Trace": "fixture"
+      },
+      "excluded-models": [
+        "claude-opus-4-1"
+      ],
+      "rebuild-mid-system-message": true,
+      "disable-cooling": false,
+      "request-retry": 2,
+      "request-scoped-errors": [
+        {
+          "status": 429,
+          "match": [
+            "rate limit"
+          ],
+          "action": "continue-and-cooldown"
+        }
+      ],
+      "cloak": {
+        "mode": "auto",
+        "strict-mode": false,
+        "sensitive-words": [
+          "synthetic-secret-word"
+        ],
+        "cache-user-id": true
+      },
+      "fingerprint-profile": "claude-code-cli",
+      "auth-index": "c1aa11ce00000001"
+    },
+    {
+      "api-key": "CANARY_CLAUDE_API_KEY_7702",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://claude-backup.example.invalid/v1",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "claude-haiku-4-5",
+          "alias": "haiku-synthetic",
+          "display-name": "Synthetic Haiku",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Provider": "backup"
+      },
+      "excluded-models": [],
+      "disable-cooling": true,
+      "request-retry": 0,
+      "auth-index": "c1aa11ce00000002"
+    },
+    {
+      "api-key": "CANARY_CLAUDE_API_KEY_7703",
+      "base-url": "",
+      "proxy-url": "",
+      "models": [],
+      "auth-index": "c1aa11ce00000003"
+    }
+  ]
+}

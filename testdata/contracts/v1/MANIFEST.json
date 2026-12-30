@@ -1,0 +1,36 @@
+{
+    "source_repository":  "cpa-quota-baseline/ios-reference",
+    "source_commit_sha":  "33691651160feefb4df4cd1cd00ac1f507b7f2ee",
+    "fixtures":  [
+                     {
+                         "name":  "cpa-envelope-v1.json",
+                         "source_path":  "Tests/ContractFixtures/cpa-envelope-v1.json",
+                         "size_bytes":  6523,
+                         "sha256":  "82c48dc970b1b87eb912536977d17538419907dfb26a8a08efa6e7f53caaf207"
+                     },
+                     {
+                         "name":  "monitoring-capabilities-v1.json",
+                         "source_path":  "Tests/ContractFixtures/monitoring-capabilities-v1.json",
+                         "size_bytes":  579,
+                         "sha256":  "2f3158c1da658317c4e9c6b8d85cb565cb97e9ac6c713697b6ca19ee6b744c64"
+                     },
+                     {
+                         "name":  "monitoring-lifecycle-v1.json",
+                         "source_path":  "Tests/ContractFixtures/monitoring-lifecycle-v1.json",
+                         "size_bytes":  14324,
+                         "sha256":  "026e76e3ecd38fb25aaf52dc886bbea757f758fdbc356dbd01b2085a9ccc89e5"
+                     },
+                     {
+                         "name":  "monitoring-v1-session.json",
+                         "source_path":  "Tests/ContractFixtures/monitoring-v1-session.json",
+                         "size_bytes":  795,
+                         "sha256":  "3c006eb9a28e963591cbd12b14bb9cc859718f6696d86a5b47491b8e7043dd93"
+                     },
+                     {
+                         "name":  "quota-parity-v1.json",
+                         "source_path":  "Tests/ContractFixtures/quota-parity-v1.json",
+                         "size_bytes":  1396,
+                         "sha256":  "b851199c4afaf7e0bb1ee207067edef2ad9172c903b4804323ec03fe048848a3"
+                     }
+                 ]
+}

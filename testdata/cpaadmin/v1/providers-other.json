@@ -1,0 +1,216 @@
+{
+  "gemini-api-key": [
+    {
+      "api-key": "CANARY_GEMINI_KEY_1001",
+      "priority": 4,
+      "weight": 2,
+      "prefix": "gem",
+      "base-url": "https://gemini.example.invalid/v1beta",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "gem/pro",
+          "display-name": "Synthetic Gemini Pro",
+          "thinking": {
+            "min": 1024,
+            "max": 32768,
+            "zero_allowed": true,
+            "dynamic_allowed": true,
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Gemini": "true"
+      },
+      "excluded-models": [
+        "gemini-2.0-flash"
+      ],
+      "disable-cooling": false,
+      "request-retry": 1,
+      "request-scoped-errors": [],
+      "auth-index": "9e11a10000000001"
+    }
+  ],
+  "interactions-api-key": [
+    {
+      "api-key": "CANARY_INTERACTIONS_KEY_6001",
+      "priority": 4,
+      "weight": 2,
+      "prefix": "gem",
+      "base-url": "https://gemini.example.invalid/v1beta",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "gem/pro",
+          "display-name": "Synthetic Gemini Pro",
+          "thinking": {
+            "min": 1024,
+            "max": 32768,
+            "zero_allowed": true,
+            "dynamic_allowed": true,
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Gemini": "true"
+      },
+      "excluded-models": [
+        "gemini-2.0-flash"
+      ],
+      "disable-cooling": false,
+      "request-retry": 1,
+      "request-scoped-errors": [],
+      "auth-index": "1e7ac71000000001"
+    }
+  ],
+  "codex-api-key": [
+    {
+      "api-key": "CANARY_CODEX_KEY_2001",
+      "priority": 3,
+      "weight": 2,
+      "prefix": "cx",
+      "base-url": "https://codex.example.invalid/v1",
+      "websockets": true,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "cx/codex",
+          "display-name": "Synthetic Codex",
+          "max-context-length": 256000,
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Pool": "true"
+      },
+      "excluded-models": [],
+      "disable-cooling": false,
+      "request-retry": 1,
+      "request-scoped-errors": [],
+      "auth-index": "c0dex10000000001"
+    }
+  ],
+  "xai-api-key": [
+    {
+      "api-key": "CANARY_XAI_KEY_3001",
+      "priority": 3,
+      "weight": 2,
+      "prefix": "cx",
+      "base-url": "https://xai.example.invalid/v1",
+      "websockets": false,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "cx/codex",
+          "display-name": "Synthetic Codex",
+          "max-context-length": 256000,
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Pool": "true"
+      },
+      "excluded-models": [],
+      "disable-cooling": false,
+      "request-retry": 1,
+      "request-scoped-errors": [],
+      "auth-index": "xa11000000000001"
+    }
+  ],
+  "meta-api-key": [
+    {
+      "api-key": "CANARY_META_KEY_4001",
+      "priority": 3,
+      "weight": 2,
+      "prefix": "cx",
+      "base-url": "https://meta.example.invalid/v1",
+      "websockets": false,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "cx/codex",
+          "display-name": "Synthetic Codex",
+          "max-context-length": 256000,
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Pool": "true"
+      },
+      "excluded-models": [],
+      "disable-cooling": false,
+      "request-retry": 1,
+      "request-scoped-errors": [],
+      "auth-index": "me7a100000000001"
+    }
+  ],
+  "vertex-api-key": [
+    {
+      "api-key": "CANARY_VERTEX_KEY_5001",
+      "priority": 2,
+      "weight": 1,
+      "prefix": "vx",
+      "base-url": "https://vertex.example.invalid",
+      "proxy-url": "",
+      "headers": {
+        "X-Synthetic-Vertex": "true"
+      },
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "vx/pro",
+          "display-name": "Synthetic Vertex Pro",
+          "force-mapping": true,
+          "thinking": {
+            "min": 1024,
+            "max": 32768,
+            "zero_allowed": true,
+            "dynamic_allowed": true,
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "excluded-models": [],
+      "disable-cooling": false,
+      "request-retry": 1,
+      "auth-index": "ve7ex10000000001"
+    }
+  ]
+}

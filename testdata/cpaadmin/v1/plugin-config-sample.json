@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "priority": 30,
+  "api_key": "CANARY_PLUGIN_SECRET_8877",
+  "mode": "safe",
+  "upstream_base_url": "https://freetier.example.invalid/v1",
+  "sync_interval_seconds": 300,
+  "store": {
+    "schema_version": 2,
+    "source_id": "official-synthetic",
+    "source_url": "https://registry.example.invalid/plugins/registry.json",
+    "version": "2.1.0"
+  }
+}

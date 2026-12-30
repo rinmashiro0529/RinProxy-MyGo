@@ -1,0 +1,1012 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  /* 7-level monotonic warm-parchment elevation ladder (L-1 -> L3) */
+  --bg-well: oklch(94.6% 0.006 75);
+  --bg-rail: oklch(95.4% 0.007 78);
+  --bg-canvas: oklch(97.4% 0.006 80);
+  --bg-surface: oklch(99.2% 0.003 80);
+  --bg-raised: oklch(99.6% 0.002 80);
+  --bg-sheet: oklch(99.8% 0.001 80);
+  --bg-popover: oklch(100% 0 0);
+
+  /* Compatibility surface aliases */
+  --bg-sunken: var(--bg-well);
+  --bg-sidebar: var(--bg-rail);
+  --bg-elevated: var(--bg-raised);
+  --bg-subtle: oklch(94.2% 0.007 78);
+  --bg-hover: oklch(91.4% 0.008 76);
+  --bg-user-bubble: oklch(94.8% 0.007 78);
+  --bg-scrim: oklch(20.5% 0.006 70 / 30%);
+
+  --glass-bg: oklch(99.2% 0.003 80 / 84%);
+  --glass-border: oklch(100% 0 0 / 72%);
+
+  --border-hairline: oklch(20.5% 0.006 70 / 6%);
+  --border-subtle: oklch(20.5% 0.006 70 / 11%);
+  --border-strong: oklch(20.5% 0.006 70 / 20%);
+  --border-drop-target: oklch(56.0% 0.150 250);
+
+  --ink-primary: oklch(20.5% 0.006 70);
+  --ink-secondary: oklch(39.5% 0.008 70);
+  --ink-muted: oklch(48.5% 0.008 70);
+  --ink-faint: oklch(59.0% 0.008 70);
+
+  /* Terracotta brand accent (quota-restricted to primary roles) */
+  --accent-default: oklch(58.5% 0.140 38);
+  --accent-hover: oklch(53.5% 0.140 38);
+  --accent-fill: oklch(50.5% 0.140 38);
+  --accent-fill-hover: oklch(46.0% 0.135 38);
+  --accent-fill-ink: oklch(99.0% 0.002 80);
+  --accent-action: oklch(44.5% 0.145 36);
+  --accent-strong: var(--accent-action);
+  --accent-soft: oklch(58.5% 0.140 38 / 14%);
+  --accent-ink: oklch(20.5% 0.006 70);
+  --focus-ring: var(--accent-action);
+
+  /* Five-state orthogonal semantics (WCAG AA >= 4.5:1 across all surfaces) */
+  /* 1. Healthy / OK (152 deg) */
+  --status-ok-ink: oklch(45.5% 0.115 152);
+  --status-ok-bg: oklch(55.0% 0.110 152 / 12%);
+  --status-ok-border: oklch(45.5% 0.115 152 / 26%);
+  --status-healthy-ink: var(--status-ok-ink);
+  --status-healthy-bg: var(--status-ok-bg);
+  --status-healthy-border: var(--status-ok-border);
+
+  /* 2. Active / Streaming (250 deg electric blue) */
+  --status-active-ink: oklch(46.0% 0.135 250);
+  --status-active-bg: oklch(54.0% 0.130 250 / 12%);
+  --status-active-border: oklch(46.0% 0.135 250 / 28%);
+
+  /* 3. Cooldown / 429 (285 deg indigo-violet) */
+  --status-cooldown-ink: oklch(45.0% 0.150 285);
+  --status-cooldown-bg: oklch(54.0% 0.140 285 / 12%);
+  --status-cooldown-border: oklch(45.0% 0.150 285 / 28%);
+
+  /* 4. Degraded / Warn (75 deg) */
+  --status-warn-ink: oklch(47.0% 0.095 75);
+  --status-warn-bar: oklch(60.0% 0.120 75);
+  --status-warn-bg: oklch(62.0% 0.110 75 / 14%);
+  --status-warn-border: oklch(47.0% 0.095 75 / 28%);
+
+  /* 5. Fatal / Danger (22 deg) */
+  --status-danger-ink: oklch(46.0% 0.160 22);
+  --status-danger-bg: oklch(55.0% 0.150 22 / 12%);
+  --status-danger-border: oklch(46.0% 0.160 22 / 28%);
+
+  /* 6. Idle / Neutral */
+  --status-neutral-ink: oklch(39.5% 0.008 70);
+  --status-neutral-bg: oklch(94.2% 0.007 78);
+  --status-neutral-border: oklch(20.5% 0.006 70 / 14%);
+  --status-idle-ink: var(--status-neutral-ink);
+  --status-idle-bg: var(--status-neutral-bg);
+  --status-idle-border: var(--status-neutral-border);
+
+  --meter-normal: oklch(42.0% 0.008 70);
+
+  /* Isolated chart palette (OKLCH, decoupled from --accent-*) */
+  --chart-1: oklch(58.5% 0.140 38);
+  --chart-2: oklch(58.0% 0.120 152);
+  --chart-3: oklch(56.0% 0.135 250);
+  --chart-4: oklch(56.0% 0.135 285);
+  --chart-5: oklch(62.0% 0.120 75);
+  --chart-6: oklch(58.0% 0.095 198);
+  --chart-7: oklch(57.0% 0.145 335);
+  --chart-8: oklch(55.0% 0.150 22);
+  --chart-cold-input: oklch(56.0% 0.090 230);
+
+  /* Elevation shadows */
+  --elevation-well: inset 0 1px 2px rgb(0 0 0 / 18%);
+  --elevation-raised: 0 1px 0 oklch(20.5% 0.006 70 / 4%), 0 1px 3px oklch(20.5% 0.006 70 / 6%);
+  --elevation-overlay: 0 12px 32px -10px oklch(20.5% 0.006 70 / 16%), 0 2px 6px -1px oklch(20.5% 0.006 70 / 8%);
+  --elevation-modal: 0 24px 64px -16px oklch(20.5% 0.006 70 / 24%), 0 4px 12px -4px oklch(20.5% 0.006 70 / 10%);
+
+  /* Motion physics tokens (zero-overshoot snappy curve + fast exit) */
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 180ms;
+  --dur-layout: 220ms;
+  --dur-slow: 220ms;
+  --dur-exit: 100ms;
+  --ease-snappy: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: var(--ease-snappy);
+  --ease-in: var(--ease-exit);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* 7-level low-chroma warm-graphite ladder (C <= 0.005, strictly monotonic L-1 -> L3) */
+  --bg-well: oklch(15.2% 0.003 70);
+  --bg-rail: oklch(17.0% 0.003 70);
+  --bg-canvas: oklch(19.2% 0.004 70);
+  --bg-surface: oklch(22.0% 0.004 70);
+  --bg-raised: oklch(25.0% 0.004 70);
+  --bg-sheet: oklch(27.6% 0.004 70);
+  --bg-popover: oklch(30.2% 0.005 70);
+
+  /* Compatibility surface aliases (all C <= 0.005) */
+  --bg-sunken: var(--bg-well);
+  --bg-sidebar: var(--bg-rail);
+  --bg-elevated: var(--bg-raised);
+  --bg-subtle: oklch(24.4% 0.004 70);
+  --bg-hover: oklch(28.4% 0.004 70);
+  --bg-user-bubble: oklch(24.8% 0.004 70);
+  --bg-scrim: oklch(8.0% 0.002 70 / 54%);
+
+  --glass-bg: oklch(22.0% 0.004 70 / 82%);
+  --glass-border: rgb(255 255 255 / 8%);
+
+  --border-hairline: rgb(255 255 255 / 6%);
+  --border-subtle: rgb(255 255 255 / 10%);
+  --border-strong: rgb(255 255 255 / 18%);
+  --border-drop-target: oklch(72.0% 0.130 250);
+
+  --ink-primary: oklch(94.8% 0.006 75);
+  --ink-secondary: oklch(79.0% 0.007 75);
+  --ink-muted: oklch(72.0% 0.007 75);
+  --ink-faint: oklch(58.0% 0.007 75);
+
+  --accent-default: oklch(70.5% 0.130 40);
+  --accent-hover: oklch(74.5% 0.125 40);
+  --accent-fill: oklch(70.5% 0.130 40);
+  --accent-fill-hover: oklch(74.5% 0.125 40);
+  --accent-fill-ink: oklch(18.5% 0.004 70);
+  --accent-action: oklch(78.5% 0.115 42);
+  --accent-strong: var(--accent-action);
+  --accent-soft: oklch(70.5% 0.130 40 / 18%);
+  --accent-ink: oklch(18.5% 0.004 70);
+  --focus-ring: var(--accent-action);
+
+  /* Five-state orthogonal semantics (dark WCAG AA >= 4.5:1) */
+  /* 1. Healthy / OK (152 deg) */
+  --status-ok-ink: oklch(78.5% 0.125 152);
+  --status-ok-bg: oklch(70.0% 0.120 152 / 15%);
+  --status-ok-border: oklch(78.5% 0.125 152 / 28%);
+  --status-healthy-ink: var(--status-ok-ink);
+  --status-healthy-bg: var(--status-ok-bg);
+  --status-healthy-border: var(--status-ok-border);
+
+  /* 2. Active / Streaming (250 deg electric blue) */
+  --status-active-ink: oklch(78.5% 0.105 250);
+  --status-active-bg: oklch(68.0% 0.120 250 / 16%);
+  --status-active-border: oklch(78.5% 0.105 250 / 30%);
+
+  /* 3. Cooldown / 429 (285 deg indigo-violet) */
+  --status-cooldown-ink: oklch(78.5% 0.110 285);
+  --status-cooldown-bg: oklch(68.0% 0.120 285 / 16%);
+  --status-cooldown-border: oklch(78.5% 0.110 285 / 30%);
+
+  /* 4. Degraded / Warn (75 deg) */
+  --status-warn-ink: oklch(81.5% 0.125 75);
+  --status-warn-bar: oklch(78.0% 0.125 75);
+  --status-warn-bg: oklch(75.0% 0.120 75 / 15%);
+  --status-warn-border: oklch(81.5% 0.125 75 / 28%);
+
+  /* 5. Fatal / Danger (22 deg) */
+  --status-danger-ink: oklch(76.5% 0.120 22);
+  --status-danger-bg: oklch(68.0% 0.130 22 / 15%);
+  --status-danger-border: oklch(76.5% 0.120 22 / 28%);
+
+  /* 6. Idle / Neutral */
+  --status-neutral-ink: oklch(79.0% 0.007 75);
+  --status-neutral-bg: oklch(24.4% 0.004 70);
+  --status-neutral-border: rgb(255 255 255 / 12%);
+  --status-idle-ink: var(--status-neutral-ink);
+  --status-idle-bg: var(--status-neutral-bg);
+  --status-idle-border: var(--status-neutral-border);
+
+  --meter-normal: oklch(82.0% 0.007 75);
+
+  --chart-1: oklch(72.0% 0.130 40);
+  --chart-2: oklch(74.0% 0.125 152);
+  --chart-3: oklch(74.0% 0.115 250);
+  --chart-4: oklch(74.0% 0.120 285);
+  --chart-5: oklch(78.0% 0.125 75);
+  --chart-6: oklch(74.0% 0.105 198);
+  --chart-7: oklch(74.0% 0.125 335);
+  --chart-8: oklch(73.0% 0.125 22);
+  --chart-cold-input: oklch(72.0% 0.085 230);
+
+  /* Dark mode uses 1px top inner highlight + clean depth shadow without duplicating component borders */
+  --elevation-well: inset 0 1px 2px rgb(0 0 0 / 18%);
+  --elevation-raised: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px oklch(0% 0 0 / 28%);
+  --elevation-overlay: inset 0 1px 0 rgb(255 255 255 / 6%), 0 12px 32px -10px oklch(0% 0 0 / 48%), 0 2px 6px -1px oklch(0% 0 0 / 28%);
+  --elevation-modal: inset 0 1px 0 rgb(255 255 255 / 8%), 0 24px 64px -16px oklch(0% 0 0 / 60%), 0 4px 12px -4px oklch(0% 0 0 / 36%);
+}
+
+@theme inline {
+  --color-well: var(--bg-well);
+  --color-rail: var(--bg-rail);
+  --color-sidebar: var(--bg-sidebar);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-elevated: var(--bg-elevated);
+  --color-sheet: var(--bg-sheet);
+  --color-popover: var(--bg-popover);
+  --color-subtle: var(--bg-subtle);
+  --color-hover: var(--bg-hover);
+  --color-sunken: var(--bg-sunken);
+  --color-user-bubble: var(--bg-user-bubble);
+  --color-scrim: var(--bg-scrim);
+  --color-focus-ring: var(--focus-ring);
+
+  --color-line-hairline: var(--border-hairline);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-drop-target: var(--border-drop-target);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+
+  --color-accent: var(--accent-default);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-accent-fill-ink: var(--accent-fill-ink);
+  --color-accent-strong: var(--accent-action);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-ok-ink: var(--status-ok-ink);
+  --color-ok-bg: var(--status-ok-bg);
+  --color-ok-line: var(--status-ok-border);
+
+  --color-active-ink: var(--status-active-ink);
+  --color-active-bg: var(--status-active-bg);
+  --color-active-line: var(--status-active-border);
+
+  --color-cooldown-ink: var(--status-cooldown-ink);
+  --color-cooldown-bg: var(--status-cooldown-bg);
+  --color-cooldown-line: var(--status-cooldown-border);
+
+  --color-warn-ink: var(--status-warn-ink);
+  --color-warn-bar: var(--status-warn-bar);
+  --color-warn-bg: var(--status-warn-bg);
+  --color-warn-line: var(--status-warn-border);
+
+  --color-danger-ink: var(--status-danger-ink);
+  --color-danger-bg: var(--status-danger-bg);
+  --color-danger-line: var(--status-danger-border);
+
+  --color-neutral-ink: var(--status-neutral-ink);
+  --color-neutral-bg: var(--status-neutral-bg);
+  --color-neutral-line: var(--status-neutral-border);
+
+  --color-meter-normal: var(--meter-normal);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-chart-cold-input: var(--chart-cold-input);
+
+  --shadow-well: var(--elevation-well);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-modal: var(--elevation-modal);
+  --shadow-focus: 0 0 0 3px var(--accent-soft);
+
+  --font-serif:
+    "New York", "Iowan Old Style", "Source Serif 4", "Georgia", "Cambria",
+    "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Microsoft YaHei UI",
+    "STSong", ui-serif, serif;
+  --font-sans:
+    "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", sans-serif;
+  --font-mono:
+    "Cascadia Mono", "SF Mono", "JetBrains Mono", Consolas, "Liberation Mono",
+    "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", ui-monospace,
+    monospace;
+}
+
+@theme {
+  /* 7-level Design System 2.0 type scale */
+  --text-micro: 11px;
+  --text-micro--line-height: 1.35;
+  --text-meta: 12px;
+  --text-meta--line-height: 1.45;
+  --text-ui: 13.5px;
+  --text-ui--line-height: 1.45;
+  --text-reading: 15px;
+  --text-reading--line-height: 1.72;
+  --text-section: 16px;
+  --text-section--line-height: 1.4;
+  --text-page: 20px;
+  --text-page--line-height: 1.3;
+  --text-kpi: 28px;
+  --text-kpi--line-height: 1.15;
+
+  /* Compatibility type scale aliases */
+  --text-caption: 12px;
+  --text-caption--line-height: 1.4;
+  --text-control: 13.5px;
+  --text-control--line-height: 1.45;
+  --text-body: 14.5px;
+  --text-body--line-height: 1.6;
+  --text-title-sm: 16px;
+  --text-title-sm--line-height: 1.4;
+  --text-title: 20px;
+  --text-title--line-height: 1.3;
+  --text-display: 28px;
+  --text-display--line-height: 1.25;
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  body,
+  #root {
+    font-size: var(--text-ui);
+  }
+
+  :lang(zh) {
+    text-autospace: normal;
+  }
+
+  h1,
+  h2,
+  h3,
+  [data-empty-state] {
+    text-wrap: balance;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+}
+
+svg.lucide {
+  stroke-width: 1.75;
+}
+
+/* Native frameless desktop title bar region (40px TitleBarHiddenInset):
+   reserves room for MyGo native window caption controls (--mygo-titlebar-inset-left/right:
+   138px on Windows for minimize/maximize/close, ~78px on macOS for traffic lights, 0px in web/fullscreen). */
+.native-top-shell {
+  height: 40px;
+  min-height: var(--mygo-titlebar-height, 40px);
+  padding-left: max(1rem, calc(var(--mygo-titlebar-inset-left, 0px) + 0.5rem));
+  padding-right: max(0.625rem, calc(var(--mygo-titlebar-inset-right, 0px) + 0.5rem));
+  --app-region: drag;
+  -webkit-app-region: drag;
+  view-transition-name: none;
+}
+
+.native-titlebar-drag-strip {
+  height: max(40px, var(--mygo-titlebar-height, 40px));
+  --app-region: drag;
+  -webkit-app-region: drag;
+}
+
+@layer components {
+  .native-sheet-scrim {
+    top: var(--mygo-titlebar-controls-bottom, 0px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+  }
+
+  .native-sheet-offset {
+    top: var(--mygo-titlebar-controls-bottom, 0px);
+    bottom: 0;
+    height: calc(100dvh - var(--mygo-titlebar-controls-bottom, 0px));
+  }
+}
+
+.native-top-shell button,
+.native-top-shell input,
+.native-top-shell a,
+.native-top-shell [role="button"],
+.native-top-shell [data-no-drag="true"] {
+  --app-region: no-drag;
+  -webkit-app-region: no-drag;
+}
+
+.native-left-rail {
+  view-transition-name: none;
+}
+
+/* Main stage 140ms cross-dissolve for Chromium ViewTransition */
+.stage-view-transition {
+  view-transition-name: workspace-stage;
+}
+
+::view-transition-old(workspace-stage) {
+  animation: ui-fade-out var(--dur-fast) var(--ease-snappy) both;
+}
+
+::view-transition-new(workspace-stage) {
+  animation: ui-fade-in var(--dur-fast) var(--ease-snappy) both;
+}
+
+/* Keep-alive inactive lens layer (zero display:none frame-0 kill, zero layout interference) */
+.stage-layer-inactive {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+[data-privacy-shield="true"] [data-privacy-mask],
+[data-privacy-shield="true"] [data-privacy-mask="true"] {
+  filter: blur(5px);
+  user-select: none;
+}
+
+/* Recessed well surface for code blocks, logs & diff panels */
+.surface-well {
+  background-color: var(--bg-well);
+  box-shadow: var(--elevation-well);
+}
+
+/* Reading typography tier classes (replaces inline style.fontSize) */
+[data-reading-size="14"] {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+[data-reading-size="15"] {
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+[data-reading-size="16"] {
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+.surface-floating {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-border),
+    0 8px 28px -12px oklch(20.5% 0.006 70 / 14%);
+}
+
+.dark .surface-floating {
+  box-shadow:
+    inset 0 1px 0 var(--glass-border),
+    0 10px 28px -12px oklch(0% 0 0 / 44%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .surface-floating {
+    background-color: var(--bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Warm subtle scrollbars: keep ::-webkit-scrollbar active in Chromium/WebView2 */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Restore subtle 6px scrollbar inside Radix Select viewports (overrides Radix's injected hidden scrollbar CSS) */
+.ui-select-viewport[data-radix-select-viewport] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.ui-select-viewport[data-radix-select-viewport]::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 6px;
+}
+
+.metric-num,
+[data-metric],
+[data-countdown] {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Streaming "正在思考" label: a soft highlight sweeping across muted text. */
+.text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--ink-muted) 0%,
+    var(--ink-primary) 50%,
+    var(--ink-muted) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 1.6s linear infinite;
+}
+
+@keyframes text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Warm skeleton shimmer for loading placeholders */
+.skeleton-shimmer {
+  background-color: var(--bg-subtle);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--bg-hover) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.5s linear infinite;
+}
+
+@keyframes skeleton-wave {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Streaming terracotta breathing cursor */
+.stream-caret {
+  display: inline-block;
+  width: 0.48em;
+  height: 1.05em;
+  margin-left: 0.15em;
+  vertical-align: -0.14em;
+  border-radius: 2px;
+  background-color: var(--accent-default);
+  animation: stream-caret-pulse 1s var(--ease-in-out) infinite;
+}
+
+@keyframes stream-caret-pulse {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scaleY(0.92);
+  }
+}
+
+/* Over-quota full-width diagonal stripe bar */
+.meter-exceeded-stripes {
+  background-color: var(--status-danger-ink);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 22%) 0px,
+    rgb(255 255 255 / 22%) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.dark .meter-exceeded-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(24 23 21 / 28%) 0px,
+    rgb(24 23 21 / 28%) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+/* Radix floating popovers, menus, tooltips, hover-cards & selects (140ms in / 100ms out) */
+.ui-pop-motion {
+  --pop-tx: 0px;
+  --pop-ty: -4px;
+  transform-origin: var(
+    --radix-dropdown-menu-content-transform-origin,
+    var(
+      --radix-context-menu-content-transform-origin,
+      var(
+        --radix-popover-content-transform-origin,
+        var(
+          --radix-tooltip-content-transform-origin,
+          var(
+            --radix-hover-card-content-transform-origin,
+            var(--radix-select-content-transform-origin, center)
+          )
+        )
+      )
+    )
+  );
+}
+
+.ui-pop-motion[data-side="bottom"] {
+  --pop-tx: 0px;
+  --pop-ty: -4px;
+}
+
+.ui-pop-motion[data-side="top"] {
+  --pop-tx: 0px;
+  --pop-ty: 4px;
+}
+
+.ui-pop-motion[data-side="left"] {
+  --pop-tx: 4px;
+  --pop-ty: 0px;
+}
+
+.ui-pop-motion[data-side="right"] {
+  --pop-tx: -4px;
+  --pop-ty: 0px;
+}
+
+.ui-pop-motion[data-state="open"],
+.ui-pop-motion[data-state="delayed-open"] {
+  animation: ui-pop-in var(--dur-fast) var(--ease-snappy);
+}
+
+.ui-pop-motion[data-state="instant-open"] {
+  animation: ui-fade-in var(--dur-instant) var(--ease-snappy);
+}
+
+.ui-pop-motion[data-state="closed"] {
+  animation: ui-pop-out var(--dur-exit) var(--ease-exit) forwards;
+}
+
+@keyframes ui-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--pop-tx, 0px), var(--pop-ty, -4px), 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-pop-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--pop-tx, 0px), var(--pop-ty, -2px), 0) scale(0.97);
+  }
+}
+
+/* Modal & drawer backdrop fade */
+.ui-overlay-motion[data-state="open"] {
+  animation: ui-fade-in var(--dur-base) var(--ease-snappy);
+}
+
+.ui-overlay-motion[data-state="closed"] {
+  animation: ui-fade-out var(--dur-exit) var(--ease-exit) forwards;
+}
+
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Dialog panel enter / exit */
+.ui-dialog-motion[data-state="open"] {
+  animation: ui-dialog-in var(--dur-base) var(--ease-snappy);
+}
+
+.ui-dialog-motion[data-state="closed"] {
+  animation: ui-dialog-out var(--dur-exit) var(--ease-exit) forwards;
+}
+
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* Sheet drawer enter / exit */
+.ui-sheet-motion {
+  --sheet-offset-x: 24px;
+  --sheet-offset-y: 0px;
+}
+
+.ui-sheet-motion[data-side="left"] {
+  --sheet-offset-x: -24px;
+  --sheet-offset-y: 0px;
+}
+
+.ui-sheet-motion[data-side="bottom"] {
+  --sheet-offset-x: 0px;
+  --sheet-offset-y: 24px;
+}
+
+.ui-sheet-motion[data-state="open"] {
+  animation: ui-sheet-in var(--dur-layout) var(--ease-snappy);
+}
+
+.ui-sheet-motion[data-state="closed"] {
+  animation: ui-sheet-out var(--dur-fast) var(--ease-exit) forwards;
+}
+
+@keyframes ui-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--sheet-offset-x, 24px), var(--sheet-offset-y, 0px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ui-sheet-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--sheet-offset-x, 24px), var(--sheet-offset-y, 0px), 0);
+  }
+}
+
+/* Toast right slide-in + interactive swipe tracking */
+.ui-toast-motion[data-state="open"] {
+  animation: ui-toast-in var(--dur-base) var(--ease-snappy);
+}
+
+.ui-toast-motion[data-state="closed"] {
+  animation: ui-toast-out var(--dur-exit) var(--ease-exit) forwards;
+}
+
+.ui-toast-motion[data-swipe="move"] {
+  transform: translateX(var(--radix-toast-swipe-move-x, 0px));
+  transition: none;
+}
+
+.ui-toast-motion[data-swipe="cancel"] {
+  transform: translateX(0);
+  transition: transform var(--dur-fast) var(--ease-snappy);
+}
+
+.ui-toast-motion[data-swipe="end"] {
+  animation: ui-toast-swipe-out var(--dur-fast) var(--ease-exit) forwards;
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ui-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(20px, 0, 0);
+  }
+}
+
+@keyframes ui-toast-swipe-out {
+  from {
+    opacity: 1;
+    transform: translateX(var(--radix-toast-swipe-end-x, 0px));
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(100% + 16px));
+  }
+}
+
+/* Zero-jitter height collapse grid primitive */
+.ui-collapse-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  align-items: start;
+  opacity: 0;
+  transition:
+    grid-template-rows 200ms var(--ease-snappy),
+    opacity var(--dur-fast) var(--ease-exit);
+}
+
+.ui-collapse-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 200ms var(--ease-snappy),
+    opacity var(--dur-base) var(--ease-snappy);
+}
+
+/* Copy -> Check icon micro-transition */
+@keyframes ui-icon-snap {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ui-icon-snap {
+  animation: ui-icon-snap var(--dur-fast) var(--ease-snappy);
+}
+
+/* Reduced-motion opacity breathing pulse so loading states never look frozen */
+@keyframes reduced-motion-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .text-shimmer {
+    animation: none !important;
+    color: var(--ink-muted);
+    background-image: none;
+  }
+
+  .skeleton-shimmer {
+    animation: none !important;
+    background-image: none;
+  }
+
+  .stream-caret {
+    animation: none !important;
+    opacity: 0.85;
+  }
+
+  .animate-spin,
+  [data-loading-indicator="true"] {
+    animation: reduced-motion-pulse 1.2s ease-in-out infinite !important;
+    transform: none !important;
+  }
+}
+
+/* Monospace stays scoped to rendered Markdown code (inline and fenced). */
+.offline-markdown code,
+.offline-markdown pre {
+  font-family: var(--font-mono);
+}
+
+.shiki-token {
+  color: var(--shiki-light-color, inherit);
+}
+
+.dark .shiki-token {
+  color: var(--shiki-dark-color, inherit);
+}
+
+.katex-display {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.375rem 0;
+}
+
+/* ECharts axis tooltip typography & layout (avoids inline styles in TSX) */
+.chart-tooltip-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.chart-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.chart-tooltip-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+  font-weight: 600;
+}

@@ -1,0 +1,6 @@
+{
+  "formatVersion":1,
+  "conversations":[{"id":"new","title":"ghosttitle","createdAt":1,"updatedAt":2,"messages":[{"id":"new-question","role":"user","displayText":"ghostword","state":"completed","createdAt":2,"updatedAt":2,"attachmentDigests":["ead6ef03d61ee60c533d6d450c50a1e559a8a37f6b796a4094cd0dac6b744428"]}]}],
+  "attachments":[{"sha256":"ead6ef03d61ee60c533d6d450c50a1e559a8a37f6b796a4094cd0dac6b744428","mimeType":"application/octet-stream","sizeBytes":5,"inlineBase64":"Z2hvc3Q="}],
+  "memories":[{"id":"memory-1","content":"different","pinned":true,"createdAt":1,"updatedAt":2}]
+}

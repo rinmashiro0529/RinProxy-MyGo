@@ -1,0 +1,21 @@
+{
+  "formatVersion": 1,
+  "conversations": [{
+    "id": "chat-1", "title": "Synthetic example", "modelID": "offline",
+    "createdAt": 10, "updatedAt": 40,
+    "messages": [
+      {"id":"question","role":"user","state":"completed","displayText":"question","expandedPrompt":"expanded question","createdAt":12,"updatedAt":12,"attachmentDigests":["0e4646bb686a217319c8eb9c8df0d1644b2253810558805c9847ec740703de49"]},
+      {"id":"answer","role":"assistant","state":"interrupted","displayText":"needle reply","reasoning":"offline detail","replyToMessageID":"question","createdAt":20,"updatedAt":40,
+       "searchStatus":"searchCompleted","searchQuery":"synthetic","searchSources":[{"title":"reference","url":"https://example.invalid/","snippet":"example"}],
+       "resolution":"downgrade","failureKind":"generationInterrupted","omittedTurns":1,
+       "attempts":[{"id":"attempt-1","protocol":"openAIChatCompletions","state":"interrupted","createdAt":20,"completedAt":40,"usage":{"total":18446744073709551615}}]}
+    ]
+  }],
+  "attachments": [{
+    "sha256":"0e4646bb686a217319c8eb9c8df0d1644b2253810558805c9847ec740703de49",
+    "mimeType":"image/png","sizeBytes":68,"path":"attachments/pixel.png"
+  }],
+  "settings":{"memoryEnabled":true,"searchProvider":"brave"},
+  "memories":[{"id":"memory-1","content":"remember example","pinned":true,"createdAt":1,"updatedAt":2}],
+  "skills":[{"id":"skill-1","command":"demo","name":"demo","template":"show example","enabled":true,"createdAt":1,"updatedAt":2}]
+}

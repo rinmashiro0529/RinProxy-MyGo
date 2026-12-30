@@ -1,0 +1,939 @@
+{
+  "schemaVersion": 1,
+  "fixture": "cap.windows-and-retention.v1",
+  "description": "Offline golden vectors for CAP usage range coding, UTC minute-aligned window computation, Gregorian month rollback, and retained_since coverage classification.",
+  "invariants": [
+    "INV-014"
+  ],
+  "sourceAnchors": [
+    "docs/CONTRACTS.md#inv-014",
+    "docs/CONTRACTS.md#2-cap同一窗口不等于同一数据库快照",
+    "docs/source-extract/01-core-quota-cap.md#52-时间窗口枚举编码与月回退",
+    "docs/source-extract/01-core-quota-cap.md#53-retained_since-覆盖率判定"
+  ],
+  "decodingRequirements": {
+    "timeInputs": "windowComputation input.now is an RFC3339/RFC3339Nano instant. Consumers convert it to the correct absolute UTC instant before flooring; an input offset never selects a local calendar day.",
+    "minuteFloor": "end is floor(nowUnixEpochNanoseconds / 60 seconds) * 60 seconds. Seconds and nanoseconds never round upward.",
+    "rangeCoding": "rangeCoding input.encoded is the exact JSON scalar to decode as CAPUsageRange. Legacy bare integers are readable only for 1800, 86400, and 604800. Strings use unit:count. canonicalEncoding is the exact JSON scalar that must be re-emitted.",
+    "monthRollback": "months:N subtracts N whole UTC Gregorian months from minute-aligned end. If the target month lacks the source day, clamp to that target month's last day while preserving end's hour and minute.",
+    "retention": "retentionCoverage inputs provide exact UTC window start/end strings. The retainedSince key may be absent, null, invalid, or a timestamp string. coverage is one of unknown/noOverlap/partial/covered; availableStart is present only for partial.",
+    "noZeroFill": "unknown and noOverlap are evidence states, not zero usage. Fixtures asserting those states must also assert that no synthetic zero-filled window is produced."
+  },
+  "caseSchemas": {
+    "rangeCoding": "input.encoded -> expect.outcome; accepted cases assert representation, canonicalEncoding, durationSeconds (null for calendar months), and isCalendarMonthRange; rejected cases assert error=invalidRange and stable reason.",
+    "windowComputation": "input.now + input.range -> exact UTC expect.start/end plus the range representation/canonicalEncoding used for the computation.",
+    "retentionCoverage": "input.window + optional input.retainedSince -> exact coverage classification; partial includes exact availableStart."
+  },
+  "cases": [
+    {
+      "id": "range-accept-legacy-1800",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": 1800
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 1800
+        },
+        "canonicalEncoding": 1800,
+        "durationSeconds": 1800,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "30 minutes is one of the three readable legacy bare-integer ranges"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-legacy-86400",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": 86400
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 86400
+        },
+        "canonicalEncoding": 86400,
+        "durationSeconds": 86400,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "24 hours uses the canonical legacy 86400 encoding"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-legacy-604800",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": 604800
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 604800
+        },
+        "canonicalEncoding": 604800,
+        "durationSeconds": 604800,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "7 days uses the canonical legacy 604800 encoding"
+        ]
+      }
+    },
+    {
+      "id": "range-reject-legacy-zero",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": 0
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "unsupported-legacy-seconds"
+      }
+    },
+    {
+      "id": "range-reject-legacy-3600",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": 3600
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "unsupported-legacy-seconds"
+      }
+    },
+    {
+      "id": "range-reject-legacy-7200",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": 7200
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "unsupported-legacy-seconds"
+      }
+    },
+    {
+      "id": "range-reject-legacy-negative-1800",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": -1800
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "unsupported-legacy-seconds"
+      }
+    },
+    {
+      "id": "range-accept-hours-1",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "bounded",
+          "unit": "hours",
+          "count": 1
+        },
+        "canonicalEncoding": "hours:1",
+        "durationSeconds": 3600,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "hours:1 is the lower inclusive hour boundary"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-hours-23",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours:23"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "bounded",
+          "unit": "hours",
+          "count": 23
+        },
+        "canonicalEncoding": "hours:23",
+        "durationSeconds": 82800,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "hours:23 remains a bounded non-legacy hour range"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-hours-24-canonical-legacy",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours:24"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 86400
+        },
+        "canonicalEncoding": 86400,
+        "durationSeconds": 86400,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "hours:24 is accepted but normalized to the legacy last24Hours representation",
+          "the canonical encoding is the bare integer 86400, not the string hours:24"
+        ]
+      }
+    },
+    {
+      "id": "range-reject-hours-0",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours:0"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "hour-count-out-of-bounds"
+      }
+    },
+    {
+      "id": "range-reject-hours-25",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours:25"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "hour-count-out-of-bounds"
+      }
+    },
+    {
+      "id": "range-accept-days-1-distinct-from-24h",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "days:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "bounded",
+          "unit": "days",
+          "count": 1
+        },
+        "canonicalEncoding": "days:1",
+        "durationSeconds": 86400,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "days:1 has the same rolling duration as 24 hours but is a distinct selection",
+          "it must not be merged with legacy 86400 merely because both spans are 86400 seconds"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-days-6",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "days:6"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "bounded",
+          "unit": "days",
+          "count": 6
+        },
+        "canonicalEncoding": "days:6",
+        "durationSeconds": 518400,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "days:6 remains a bounded non-legacy day range"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-days-7-canonical-legacy",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "days:7"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 604800
+        },
+        "canonicalEncoding": 604800,
+        "durationSeconds": 604800,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "days:7 is accepted but normalized to the legacy last7Days representation",
+          "the canonical encoding is the bare integer 604800, not the string days:7"
+        ]
+      }
+    },
+    {
+      "id": "range-reject-days-0",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "days:0"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "day-count-out-of-bounds"
+      }
+    },
+    {
+      "id": "range-reject-days-8",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "days:8"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "day-count-out-of-bounds"
+      }
+    },
+    {
+      "id": "range-accept-months-1",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "months:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 1
+        },
+        "canonicalEncoding": "months:1",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "months:1 is the lower inclusive calendar-month boundary",
+          "calendar months have no fixed durationSeconds"
+        ]
+      }
+    },
+    {
+      "id": "range-accept-months-12",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "months:12"
+      },
+      "expect": {
+        "outcome": "accept",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 12
+        },
+        "canonicalEncoding": "months:12",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "months:12 is the upper inclusive calendar-month boundary",
+          "calendar months have no fixed durationSeconds"
+        ]
+      }
+    },
+    {
+      "id": "range-reject-months-0",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "months:0"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "month-count-out-of-bounds"
+      }
+    },
+    {
+      "id": "range-reject-months-13",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "months:13"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "month-count-out-of-bounds"
+      }
+    },
+    {
+      "id": "range-reject-unknown-unit-weeks",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "weeks:2"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "unknown-unit"
+      }
+    },
+    {
+      "id": "range-reject-malformed-hours-without-count",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "malformed-range"
+      }
+    },
+    {
+      "id": "range-reject-non-integer-count",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": "hours:1.5"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "malformed-count"
+      }
+    },
+    {
+      "id": "range-reject-wrong-json-type-boolean",
+      "suite": "rangeCoding",
+      "input": {
+        "encoded": true
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidRange",
+        "reason": "range-must-be-integer-or-string"
+      }
+    },
+    {
+      "id": "window-floor-minute-truncates-seconds-and-nanos",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-03-31T14:25:59.987654321Z",
+        "range": "hours:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-03-31T13:25:00Z",
+        "end": "2026-03-31T14:25:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "hours",
+          "count": 1
+        },
+        "canonicalEncoding": "hours:1",
+        "durationSeconds": 3600,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "the input instant is first converted to UTC",
+          "seconds and nanoseconds are truncated by flooring to the previous complete minute"
+        ]
+      }
+    },
+    {
+      "id": "window-floor-minute-non-utc-input-converts-to-utc",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-03-31T22:25:59.123456789+08:00",
+        "range": 1800
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-03-31T13:55:00Z",
+        "end": "2026-03-31T14:25:00Z",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 1800
+        },
+        "canonicalEncoding": 1800,
+        "durationSeconds": 1800,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "+08:00 input denotes the same instant as 2026-03-31T14:25:59.123456789Z",
+          "minute flooring happens in UTC, not in the input offset"
+        ]
+      }
+    },
+    {
+      "id": "window-legacy-24h-fixed-duration",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-03-31T14:25:59Z",
+        "range": 86400
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-03-30T14:25:00Z",
+        "end": "2026-03-31T14:25:00Z",
+        "representation": {
+          "kind": "legacySeconds",
+          "seconds": 86400
+        },
+        "canonicalEncoding": 86400,
+        "durationSeconds": 86400,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "legacy 86400 is a fixed rolling 24-hour window"
+        ]
+      }
+    },
+    {
+      "id": "window-days1-same-duration-but-distinct-range",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-03-31T14:25:59Z",
+        "range": "days:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-03-30T14:25:00Z",
+        "end": "2026-03-31T14:25:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "days",
+          "count": 1
+        },
+        "canonicalEncoding": "days:1",
+        "durationSeconds": 86400,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "days:1 produces the same absolute start as legacy 86400 for this instant",
+          "the range representation and canonical encoding remain distinct from legacy 24 hours"
+        ]
+      }
+    },
+    {
+      "id": "window-months1-mar31-common-year-clamps-feb28",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-03-31T14:25:59Z",
+        "range": "months:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-02-28T14:25:00Z",
+        "end": "2026-03-31T14:25:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 1
+        },
+        "canonicalEncoding": "months:1",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "2026 is a common year",
+          "March 31 minus one UTC Gregorian month clamps to February 28",
+          "the end clock time 14:25 is preserved after minute flooring"
+        ]
+      }
+    },
+    {
+      "id": "window-months1-mar31-leap-year-clamps-feb29",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2024-03-31T14:25:40Z",
+        "range": "months:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2024-02-29T14:25:00Z",
+        "end": "2024-03-31T14:25:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 1
+        },
+        "canonicalEncoding": "months:1",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "2024 is a leap year",
+          "March 31 minus one UTC Gregorian month clamps to February 29",
+          "the end clock time 14:25 is preserved after minute flooring"
+        ]
+      }
+    },
+    {
+      "id": "window-months1-may31-clamps-apr30",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2025-05-31T23:59:10Z",
+        "range": "months:1"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2025-04-30T23:59:00Z",
+        "end": "2025-05-31T23:59:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 1
+        },
+        "canonicalEncoding": "months:1",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "April has only 30 days",
+          "the clamp retains the end clock time 23:59 after minute flooring"
+        ]
+      }
+    },
+    {
+      "id": "window-months11-cross-year-jan31-clamps-feb28",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-01-31T08:15:00Z",
+        "range": "months:11"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2025-02-28T08:15:00Z",
+        "end": "2026-01-31T08:15:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 11
+        },
+        "canonicalEncoding": "months:11",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "subtracting 11 UTC Gregorian months from 2026-01-31 targets 2025-02",
+          "the missing day 31 clamps to 2025-02-28 while retaining 08:15"
+        ]
+      }
+    },
+    {
+      "id": "window-months12-cross-year-jan31-keeps-jan31",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-01-31T08:15:00Z",
+        "range": "months:12"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2025-01-31T08:15:00Z",
+        "end": "2026-01-31T08:15:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 12
+        },
+        "canonicalEncoding": "months:12",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "subtracting 12 UTC Gregorian months lands exactly on 2025-01-31",
+          "no clamp is needed when the target month has the source day"
+        ]
+      }
+    },
+    {
+      "id": "window-months12-leap-day-clamps-to-common-year-feb28",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2024-02-29T12:34:56Z",
+        "range": "months:12"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2023-02-28T12:34:00Z",
+        "end": "2024-02-29T12:34:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 12
+        },
+        "canonicalEncoding": "months:12",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "2023-02 has no day 29",
+          "twelve-month rollback clamps to 2023-02-28 and preserves 12:34"
+        ]
+      }
+    },
+    {
+      "id": "window-months2-mar31-keeps-jan31",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-03-31T10:20:30Z",
+        "range": "months:2"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-01-31T10:20:00Z",
+        "end": "2026-03-31T10:20:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "months",
+          "count": 2
+        },
+        "canonicalEncoding": "months:2",
+        "durationSeconds": null,
+        "isCalendarMonthRange": true,
+        "assertions": [
+          "the end is minute-floored before calendar arithmetic",
+          "January has a day 31, so no clamp occurs"
+        ]
+      }
+    },
+    {
+      "id": "window-hours23-uses-rolling-duration",
+      "suite": "windowComputation",
+      "input": {
+        "now": "2026-06-15T00:00:59Z",
+        "range": "hours:23"
+      },
+      "expect": {
+        "outcome": "accept",
+        "start": "2026-06-14T01:00:00Z",
+        "end": "2026-06-15T00:00:00Z",
+        "representation": {
+          "kind": "bounded",
+          "unit": "hours",
+          "count": 23
+        },
+        "canonicalEncoding": "hours:23",
+        "durationSeconds": 82800,
+        "isCalendarMonthRange": false,
+        "assertions": [
+          "hours:23 subtracts exactly 82800 seconds from the minute-aligned end"
+        ]
+      }
+    },
+    {
+      "id": "retention-missing-field-is-unknown",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "unknown",
+        "availableStart": null,
+        "assertions": [
+          "a missing retained_since field cannot prove coverage",
+          "the consumer must not fill the window with zero usage"
+        ]
+      }
+    },
+    {
+      "id": "retention-null-is-unknown",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": null
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "unknown",
+        "availableStart": null,
+        "assertions": [
+          "an explicit null retained_since cannot prove coverage"
+        ]
+      }
+    },
+    {
+      "id": "retention-invalid-format-is-unknown",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "not-a-timestamp"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "unknown",
+        "availableStart": null,
+        "assertions": [
+          "an unparsable retained_since cannot prove coverage"
+        ]
+      }
+    },
+    {
+      "id": "retention-empty-string-is-unknown",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": ""
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "unknown",
+        "availableStart": null,
+        "assertions": [
+          "an empty retained_since cannot prove coverage"
+        ]
+      }
+    },
+    {
+      "id": "retention-equal-end-is-no-overlap",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-03-31T14:25:00Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "noOverlap",
+        "availableStart": null,
+        "assertions": [
+          "retained_since >= end is outside the selected window",
+          "noOverlap must not be rendered as zero usage"
+        ]
+      }
+    },
+    {
+      "id": "retention-after-end-is-no-overlap",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-03-31T14:25:01Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "noOverlap",
+        "availableStart": null,
+        "assertions": [
+          "a retained start after end has no overlap with the window",
+          "noOverlap must not be rendered as zero usage"
+        ]
+      }
+    },
+    {
+      "id": "retention-start-plus-one-second-is-partial",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-02-28T14:25:01Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "partial",
+        "availableStart": "2026-02-28T14:25:01Z",
+        "assertions": [
+          "start+1s lies strictly inside the open interval (start,end)"
+        ]
+      }
+    },
+    {
+      "id": "retention-end-minus-one-second-is-partial",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-03-31T14:24:59Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "partial",
+        "availableStart": "2026-03-31T14:24:59Z",
+        "assertions": [
+          "end-1s lies strictly inside the open interval (start,end)"
+        ]
+      }
+    },
+    {
+      "id": "retention-middle-is-partial",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-03-15T00:00:00Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "partial",
+        "availableStart": "2026-03-15T00:00:00Z",
+        "assertions": [
+          "a retained start in the middle is partial coverage",
+          "partial coverage must not be treated as complete-window statistics"
+        ]
+      }
+    },
+    {
+      "id": "retention-equal-start-is-covered",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-02-28T14:25:00Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "covered",
+        "availableStart": null,
+        "assertions": [
+          "retained_since <= start covers the whole selected window",
+          "covered still does not prove freedom from late writes, pagination, or byte-budget truncation"
+        ]
+      }
+    },
+    {
+      "id": "retention-before-start-is-covered",
+      "suite": "retentionCoverage",
+      "input": {
+        "window": {
+          "start": "2026-02-28T14:25:00Z",
+          "end": "2026-03-31T14:25:00Z"
+        },
+        "retainedSince": "2026-02-28T14:24:59Z"
+      },
+      "expect": {
+        "outcome": "accept",
+        "coverage": "covered",
+        "availableStart": null,
+        "assertions": [
+          "a retained start before the window start covers the whole selected window"
+        ]
+      }
+    }
+  ]
+}

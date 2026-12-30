@@ -1,0 +1,1119 @@
+{
+  "schemaVersion": 1,
+  "fixture": "quota.parsers-and-windows.v1",
+  "description": "Offline golden vectors for Codex active/passive quota parsing, standard plugin quota parsing, xAI billing parsing, window ratios, reset times, and credits state.",
+  "invariants": [
+    "INV-009",
+    "INV-010"
+  ],
+  "sourceAnchors": [
+    "docs/CONTRACTS.md#inv-009",
+    "docs/CONTRACTS.md#inv-010",
+    "docs/source-extract/01-core-quota-cap.md#43-codex-主动被动额度解析",
+    "docs/source-extract/01-core-quota-cap.md#44-标准插件与-xai-解析",
+    "docs/source-extract/01-core-quota-cap.md#45-unknown--unlimited--zero-时间与时效规则"
+  ],
+  "outputSchema": {
+    "window": {
+      "owner": "rate_limit | code_review_rate_limit | additional_rate_limits | plugin | xai",
+      "slot": "primary | secondary | monthly | null",
+      "bucket": "plugin bucket/window name or null",
+      "additionalIndex": "one-based additional_rate_limits index used in the source identifier or null",
+      "additionalSlug": "slug derived from limit_name/metered_feature or null",
+      "usedFraction": "finite non-negative fraction, preserving values greater than 1; null means unknown",
+      "remainingFraction": "clamped max(0,min(1,1-usedFraction)); null when usedFraction is unknown",
+      "durationSeconds": "positive integer seconds or null",
+      "resetAt": "absolute Unix epoch seconds or null",
+      "allowed": "inherited boolean or null",
+      "limitReached": "inherited boolean or null"
+    },
+    "metric": {
+      "key": "stable logical metric key",
+      "label": "display label or null",
+      "value": "finite numeric value or null when unknown",
+      "unit": "upstream unit or null",
+      "format": "upstream/normalized format or null",
+      "currency": "ISO currency or null"
+    },
+    "credits": {
+      "hasCredits": "boolean or null",
+      "unlimited": "boolean or null",
+      "balance": "finite numeric balance or null; null never means zero"
+    },
+    "outcomes": "accept means a parsed quota object exists, reject means invalidResponse, noSnapshot means passive parsing must not produce a snapshot"
+  },
+  "cases": [
+    {
+      "id": "codex-active-preserves-seven-day-primary-and-five-hour-secondary",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "plan_type": "pro",
+        "rate_limit": {
+          "allowed": true,
+          "limit_reached": false,
+          "primary_window": {
+            "used_percent": 20,
+            "limit_window_seconds": 604800,
+            "reset_after_seconds": 1000
+          },
+          "secondary_window": {
+            "used_percent": 80,
+            "limit_window_seconds": 18000,
+            "reset_at": 1900002000
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": "pro",
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.2,
+            "remainingFraction": 0.8,
+            "durationSeconds": 604800,
+            "resetAt": 1900001000,
+            "allowed": true,
+            "limitReached": false
+          },
+          {
+            "owner": "rate_limit",
+            "slot": "secondary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.8,
+            "remainingFraction": 0.2,
+            "durationSeconds": 18000,
+            "resetAt": 1900002000,
+            "allowed": true,
+            "limitReached": false
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "the seven-day window may occupy primary and the five-hour window may occupy secondary",
+          "window ownership is positional in the payload, not inferred from duration",
+          "reset_after_seconds is relative to context.nowUnix when reset_at is absent"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-accepts-only-seven-day-window",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 58,
+            "limit_window_seconds": 604800,
+            "reset_at": 1900600000
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.58,
+            "remainingFraction": 0.42,
+            "durationSeconds": 604800,
+            "resetAt": 1900600000,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "a single seven-day window is valid",
+          "missing secondary is absent rather than zero-filled"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-review-and-additional-windows-do-not-occupy-regular-slots",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "allowed": false,
+          "limit_reached": true,
+          "primary_window": {
+            "used_percent": 10,
+            "limit_window_seconds": 18000,
+            "reset_at": 1900001000
+          },
+          "secondary_window": {
+            "used_percent": 20,
+            "limit_window_seconds": 604800,
+            "reset_at": 1900600000
+          }
+        },
+        "code_review_rate_limit": {
+          "primary_window": {
+            "used_percent": 30,
+            "limit_window_seconds": 18000,
+            "reset_at": 1900001000
+          },
+          "secondary_window": {
+            "used_percent": 40,
+            "limit_window_seconds": 604800,
+            "reset_at": 1900600000
+          }
+        },
+        "additional_rate_limits": [
+          {
+            "metered_feature": "tokens",
+            "rate_limit": {
+              "primary_window": {
+                "used_percent": 50,
+                "limit_window_seconds": 18000,
+                "reset_at": 1900001000
+              },
+              "secondary_window": {
+                "used_percent": 60,
+                "limit_window_seconds": 604800,
+                "reset_at": 1900600000
+              }
+            }
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.1,
+            "remainingFraction": 0.9,
+            "durationSeconds": 18000,
+            "resetAt": 1900001000,
+            "allowed": false,
+            "limitReached": true
+          },
+          {
+            "owner": "rate_limit",
+            "slot": "secondary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.2,
+            "remainingFraction": 0.8,
+            "durationSeconds": 604800,
+            "resetAt": 1900600000,
+            "allowed": false,
+            "limitReached": true
+          },
+          {
+            "owner": "code_review_rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.3,
+            "remainingFraction": 0.7,
+            "durationSeconds": 18000,
+            "resetAt": 1900001000,
+            "allowed": null,
+            "limitReached": null
+          },
+          {
+            "owner": "code_review_rate_limit",
+            "slot": "secondary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.4,
+            "remainingFraction": 0.6,
+            "durationSeconds": 604800,
+            "resetAt": 1900600000,
+            "allowed": null,
+            "limitReached": null
+          },
+          {
+            "owner": "additional_rate_limits",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": 1,
+            "additionalSlug": "tokens",
+            "usedFraction": 0.5,
+            "remainingFraction": 0.5,
+            "durationSeconds": 18000,
+            "resetAt": 1900001000,
+            "allowed": null,
+            "limitReached": null
+          },
+          {
+            "owner": "additional_rate_limits",
+            "slot": "secondary",
+            "bucket": null,
+            "additionalIndex": 1,
+            "additionalSlug": "tokens",
+            "usedFraction": 0.6,
+            "remainingFraction": 0.4,
+            "durationSeconds": 604800,
+            "resetAt": 1900600000,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "same-duration code review and additional windows are namespaced and must not overwrite or occupy the two regular rate_limit slots",
+          "regular windows inherit allowed and limit_reached from their parent rate_limit",
+          "additional windows carry the source index so duplicate slugs cannot collide"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-used-percent-zero-is-known-zero",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 0,
+            "limit_window_seconds": 18000
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0,
+            "remainingFraction": 1,
+            "durationSeconds": 18000,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "zero is a known reading and is not unknown or unlimited"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-used-percent-125-is-preserved",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 125,
+            "limit_window_seconds": 18000,
+            "reset_at": 1900001000
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 1.25,
+            "remainingFraction": 0,
+            "durationSeconds": 18000,
+            "resetAt": 1900001000,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "finite usedFraction greater than 1 is preserved",
+          "only remainingFraction is clamped to zero"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-negative-used-percent-becomes-unknown",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": -1,
+            "limit_window_seconds": 18000
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": null,
+            "remainingFraction": null,
+            "durationSeconds": 18000,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "negative ratios are unknown, not clamped to zero"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-missing-used-percent-stays-unknown",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "limit_window_seconds": 18000,
+            "reset_after_seconds": 300
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": null,
+            "remainingFraction": null,
+            "durationSeconds": 18000,
+            "resetAt": 1900000300,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "missing ratios stay unknown and do not become zero"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-reset-at-wins-over-reset-after-seconds",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 10,
+            "limit_window_seconds": 18000,
+            "reset_at": 1900009999,
+            "reset_after_seconds": 10
+          },
+          "secondary_window": {
+            "used_percent": 20,
+            "limit_window_seconds": 604800,
+            "reset_after_seconds": 10
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.1,
+            "remainingFraction": 0.9,
+            "durationSeconds": 18000,
+            "resetAt": 1900009999,
+            "allowed": null,
+            "limitReached": null
+          },
+          {
+            "owner": "rate_limit",
+            "slot": "secondary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.2,
+            "remainingFraction": 0.8,
+            "durationSeconds": 604800,
+            "resetAt": 1900000010,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "absolute reset_at has priority over reset_after_seconds",
+          "reset_after_seconds is used only when reset_at is absent"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-missing-credits-stays-absent",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 1,
+            "limit_window_seconds": 18000
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.01,
+            "remainingFraction": 0.99,
+            "durationSeconds": 18000,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "missing credits are absent, not false, zero balance, or unlimited"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-null-credits-stays-unknown",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 1,
+            "limit_window_seconds": 18000
+          }
+        },
+        "credits": null
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.01,
+            "remainingFraction": 0.99,
+            "durationSeconds": 18000,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "null credits remain unknown rather than false or zero"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-explicit-false-credits-is-distinct",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 1,
+            "limit_window_seconds": 18000
+          }
+        },
+        "credits": {
+          "has_credits": false,
+          "unlimited": false
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.01,
+            "remainingFraction": 0.99,
+            "durationSeconds": 18000,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": {
+          "hasCredits": false,
+          "unlimited": false,
+          "balance": null
+        },
+        "assertions": [
+          "explicit has_credits=false is observable and distinct from missing credits"
+        ]
+      }
+    },
+    {
+      "id": "codex-active-unlimited-credits-is-distinct",
+      "parser": "codex-active",
+      "context": {
+        "nowUnix": 1900000000
+      },
+      "input": {
+        "rate_limit": {
+          "primary_window": {
+            "used_percent": 1,
+            "limit_window_seconds": 18000
+          }
+        },
+        "credits": {
+          "has_credits": true,
+          "unlimited": true
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "rate_limit",
+            "slot": "primary",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.01,
+            "remainingFraction": 0.99,
+            "durationSeconds": 18000,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [],
+        "credits": {
+          "hasCredits": true,
+          "unlimited": true,
+          "balance": null
+        },
+        "assertions": [
+          "unlimited is a distinct state and must not be converted to zero or a very large balance"
+        ]
+      }
+    },
+    {
+      "id": "codex-passive-root-observed-at-is-not-lent-to-untimed-signals",
+      "parser": "codex-passive",
+      "context": {},
+      "input": {
+        "inventory": {
+          "observed_at": 1900000000
+        },
+        "account": {
+          "id": "codex-passive-no-time",
+          "provider": "codex",
+          "plan": null
+        },
+        "entry": {
+          "id": "codex-passive-no-time",
+          "provider": "codex",
+          "quota": {
+            "signals": {
+              "x-codex-primary-used-percent": "42",
+              "x-codex-primary-window-minutes": "300"
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "noSnapshot",
+        "snapshot": null,
+        "assertions": [
+          "inventory/root observed_at must not be borrowed as the quota observation time",
+          "untimed signals do not become fresh passive data"
+        ]
+      }
+    },
+    {
+      "id": "codex-passive-model-quotas-select-newest-parseable-observation",
+      "parser": "codex-passive",
+      "context": {},
+      "input": {
+        "account": {
+          "id": "codex-passive-model-quotas",
+          "provider": "codex",
+          "plan": "account-plan"
+        },
+        "entry": {
+          "id": "codex-passive-model-quotas",
+          "provider": "codex",
+          "model_quotas": {
+            "synthetic-older-model": {
+              "observed_at": 1900000100,
+              "signals": {
+                "x-codex-primary-used-percent": "10",
+                "x-codex-primary-window-minutes": "300"
+              }
+            },
+            "synthetic-newer-model": {
+              "observed_at": 1900000200,
+              "signals": {
+                "x-codex-plan-type": "signal-plan",
+                "x-codex-primary-used-percent": "35",
+                "x-codex-primary-window-minutes": "300",
+                "x-codex-primary-reset-at": "1900009999",
+                "x-codex-primary-reset-after-seconds": "10",
+                "x-codex-secondary-used-percent": "80",
+                "x-codex-secondary-window-minutes": "10080",
+                "x-codex-secondary-reset-after-seconds": "600",
+                "x-codex-credits-has-credits": "true",
+                "x-codex-credits-unlimited": "false"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "snapshot": {
+          "observedAt": 1900000200,
+          "plan": "signal-plan",
+          "windows": [
+            {
+              "owner": "rate_limit",
+              "slot": "primary",
+              "bucket": null,
+              "additionalIndex": null,
+              "additionalSlug": null,
+              "usedFraction": 0.35,
+              "remainingFraction": 0.65,
+              "durationSeconds": 18000,
+              "resetAt": 1900009999,
+              "allowed": null,
+              "limitReached": null
+            },
+            {
+              "owner": "rate_limit",
+              "slot": "secondary",
+              "bucket": null,
+              "additionalIndex": null,
+              "additionalSlug": null,
+              "usedFraction": 0.8,
+              "remainingFraction": 0.2,
+              "durationSeconds": 604800,
+              "resetAt": 1900000800,
+              "allowed": null,
+              "limitReached": null
+            }
+          ],
+          "metrics": [],
+          "credits": {
+            "hasCredits": true,
+            "unlimited": false,
+            "balance": null
+          }
+        },
+        "assertions": [
+          "the newest parseable model_quotas observation wins",
+          "signal plan has priority over account plan",
+          "absolute reset-at wins over reset-after-seconds for passive signals",
+          "secondary reset-after-seconds is relative to that quota observedAt",
+          "passive credits never invent a balance"
+        ]
+      }
+    },
+    {
+      "id": "plugin-summary-and-groups-preserve-metrics-and-convert-remaining-fraction",
+      "parser": "plugin",
+      "context": {},
+      "input": {
+        "subscription": {
+          "tierName": "pro"
+        },
+        "summary": [
+          {
+            "key": "requests",
+            "label": "Requests remaining",
+            "value": 123,
+            "unit": "requests"
+          },
+          {
+            "key": "tokens",
+            "label": "Tokens",
+            "val": null,
+            "unit": "tokens",
+            "format": "integer"
+          },
+          {
+            "key": "cost",
+            "name": "Cost",
+            "value": 1.5,
+            "unit": "USD",
+            "format": "currency",
+            "currency": "USD"
+          }
+        ],
+        "groups": [
+          {
+            "name": "core",
+            "displayName": "Core group",
+            "buckets": [
+              {
+                "window": "daily",
+                "description": "Daily quota",
+                "remainingFraction": 0.25,
+                "resetTime": 1900003600
+              },
+              {
+                "window": "weekly",
+                "description": "Weekly quota"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": "pro",
+        "windows": [
+          {
+            "owner": "plugin",
+            "slot": null,
+            "bucket": "daily",
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.75,
+            "remainingFraction": 0.25,
+            "durationSeconds": null,
+            "resetAt": 1900003600,
+            "allowed": null,
+            "limitReached": null
+          },
+          {
+            "owner": "plugin",
+            "slot": null,
+            "bucket": "weekly",
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": null,
+            "remainingFraction": null,
+            "durationSeconds": null,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [
+          {
+            "key": "requests",
+            "label": "Requests remaining",
+            "value": 123,
+            "unit": "requests",
+            "format": null,
+            "currency": null
+          },
+          {
+            "key": "tokens",
+            "label": "Tokens",
+            "value": null,
+            "unit": "tokens",
+            "format": "integer",
+            "currency": null
+          },
+          {
+            "key": "cost",
+            "label": "Cost",
+            "value": 1.5,
+            "unit": "USD",
+            "format": "currency",
+            "currency": "USD"
+          }
+        ],
+        "credits": null,
+        "assertions": [
+          "usedFraction is exactly 1 - remainingFraction",
+          "a bucket without a ratio remains unknown rather than zero or unlimited",
+          "summary metric value, unit, format, and currency are preserved without inventing missing values"
+        ]
+      }
+    },
+    {
+      "id": "plugin-null-collections-are-valid-with-subscription",
+      "parser": "plugin",
+      "context": {},
+      "input": {
+        "subscription": {
+          "plan": "basic"
+        },
+        "summary": null,
+        "groups": null
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": "basic",
+        "windows": [],
+        "metrics": [],
+        "credits": null,
+        "assertions": [
+          "summary:null and groups:null are tolerated when subscription is recognizable"
+        ]
+      }
+    },
+    {
+      "id": "plugin-unrecognized-shape-rejects",
+      "parser": "plugin",
+      "context": {},
+      "input": {
+        "summary": "not-an-array",
+        "groups": "not-an-array"
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "no-recognizable-plugin-section"
+      }
+    },
+    {
+      "id": "xai-converts-cents-to-usd-and-computes-monthly-fraction",
+      "parser": "xai",
+      "context": {},
+      "input": {
+        "config": {
+          "monthlyLimit": 2000,
+          "used": 500,
+          "onDemandCap": 1000
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [
+          {
+            "owner": "xai",
+            "slot": "monthly",
+            "bucket": null,
+            "additionalIndex": null,
+            "additionalSlug": null,
+            "usedFraction": 0.25,
+            "remainingFraction": 0.75,
+            "durationSeconds": null,
+            "resetAt": null,
+            "allowed": null,
+            "limitReached": null
+          }
+        ],
+        "metrics": [
+          {
+            "key": "monthly-limit",
+            "label": "Monthly limit",
+            "value": 20,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          },
+          {
+            "key": "used",
+            "label": "Used",
+            "value": 5,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          },
+          {
+            "key": "on-demand-cap",
+            "label": "On-demand cap",
+            "value": 10,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          }
+        ],
+        "credits": null,
+        "assertions": [
+          "xAI billing amounts are USD cents divided by 100",
+          "monthly usedFraction is used / monthlyLimit when monthlyLimit is positive"
+        ]
+      }
+    },
+    {
+      "id": "xai-missing-config-rejects-even-with-root-billing-fields",
+      "parser": "xai",
+      "context": {},
+      "input": {
+        "monthlyLimit": 2000,
+        "used": 500,
+        "onDemandCap": 1000
+      },
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidResponse",
+        "reason": "missing-config"
+      }
+    },
+    {
+      "id": "xai-zero-monthly-limit-produces-no-monthly-fraction",
+      "parser": "xai",
+      "context": {},
+      "input": {
+        "config": {
+          "monthlyLimit": 0,
+          "used": 500,
+          "onDemandCap": 1000
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [],
+        "metrics": [
+          {
+            "key": "monthly-limit",
+            "label": "Monthly limit",
+            "value": 0,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          },
+          {
+            "key": "used",
+            "label": "Used",
+            "value": 5,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          },
+          {
+            "key": "on-demand-cap",
+            "label": "On-demand cap",
+            "value": 10,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          }
+        ],
+        "credits": null,
+        "assertions": [
+          "monthlyLimit=0 is a known zero amount but must not be used as a fraction denominator"
+        ]
+      }
+    },
+    {
+      "id": "xai-negative-monthly-limit-produces-no-monthly-fraction",
+      "parser": "xai",
+      "context": {},
+      "input": {
+        "config": {
+          "monthlyLimit": -100,
+          "used": 500
+        }
+      },
+      "expect": {
+        "outcome": "accept",
+        "plan": null,
+        "windows": [],
+        "metrics": [
+          {
+            "key": "monthly-limit",
+            "label": "Monthly limit",
+            "value": -1,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          },
+          {
+            "key": "used",
+            "label": "Used",
+            "value": 5,
+            "unit": null,
+            "format": "currency",
+            "currency": "USD"
+          }
+        ],
+        "credits": null,
+        "assertions": [
+          "monthlyLimit <= 0 never generates a monthly ratio"
+        ]
+      }
+    }
+  ]
+}

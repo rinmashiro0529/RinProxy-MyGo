@@ -1,0 +1,387 @@
+{
+  "manifest_version": 1,
+  "generated_at": "2026-11-30T08:05:00Z",
+  "source_repository": "router-for-me/CLIProxyAPIPlus",
+  "source_version": "v7.3.12-3-plus",
+  "source_commit_sha": "8f22abcbc089051073167882157556a90a753c0a",
+  "fixture_root": "testdata/cpaadmin/v1",
+  "synthetic_data_notice": "All credentials, accounts, hosts, timestamps, identifiers, and secret-looking values are synthetic canaries or example.invalid values. No real secret, email, or production domain is intentionally present.",
+  "fixtures": [
+    {
+      "name": "auth-files.json",
+      "purpose": "GET /v0/management/auth-files envelope fixture covering active Codex OAuth, cooling Antigravity OAuth, disabled file-backed OAuth, and runtime-only API-key auth scenarios.",
+      "content_type": "application/json",
+      "size_bytes": 14063,
+      "sha256": "2edf5c4e58a3c748c55b86926ca6ad1eab36923068538aad72f6f323e5892712",
+      "canaries": [
+        "CANARY_AUTH_API_KEY_9988776655",
+        "CANARY_PROBE_HEADER_443322"
+      ]
+    },
+    {
+      "name": "auth-files-models.json",
+      "purpose": "GET /v0/management/auth-files/models response fixture for Codex model choices.",
+      "content_type": "application/json",
+      "size_bytes": 416,
+      "sha256": "0eec5e0ab9736180012ab963ea0a8a88efc85cb3ddeaaecdd3f92d0f908c74fb",
+      "canaries": []
+    },
+    {
+      "name": "config.json",
+      "purpose": "GET /v0/management/config response fixture with non-secret switches, routing/retry/quota settings, provider pool examples, and synthetic secret-shaped canaries.",
+      "content_type": "application/json",
+      "size_bytes": 14172,
+      "sha256": "dce70590b966306ece8cb7900664ee131cd4a988567ba87b700c0a6170fb575a",
+      "canaries": [
+        "CANARY_CLAUDE_API_KEY_7701",
+        "CANARY_CLAUDE_API_KEY_7702",
+        "CANARY_CLAUDE_API_KEY_7703",
+        "CANARY_CLIENT_KEY_11223344",
+        "CANARY_CODEX_KEY_2001",
+        "CANARY_CODEX_KEY_2002",
+        "CANARY_GEMINI_KEY_1001",
+        "CANARY_GEMINI_KEY_1002",
+        "CANARY_INTERACTIONS_KEY_6001",
+        "CANARY_KIRO_REFRESH_5544",
+        "CANARY_META_KEY_4001",
+        "CANARY_OPENAI_COMPAT_KEY_8844",
+        "CANARY_OPENAI_COMPAT_PROXY_8845",
+        "CANARY_PROXY_PASS_7766",
+        "CANARY_VERTEX_KEY_5001",
+        "CANARY_XAI_KEY_3001",
+        "SHORT888"
+      ]
+    },
+    {
+      "name": "providers-claude.json",
+      "purpose": "GET /v0/management/claude-api-key response fixture with three representative Claude credential entries.",
+      "content_type": "application/json",
+      "size_bytes": 2445,
+      "sha256": "a506f30944c2c9e0f7b6310edc36e71fc47d874986884009c8c9dec2f52fc8fd",
+      "canaries": [
+        "CANARY_CLAUDE_API_KEY_7701",
+        "CANARY_CLAUDE_API_KEY_7702",
+        "CANARY_CLAUDE_API_KEY_7703",
+        "CANARY_CLAUDE_HDR_6655",
+        "CANARY_CLAUDE_PROXY_PASS_8899"
+      ]
+    },
+    {
+      "name": "providers-openai-compat.json",
+      "purpose": "GET /v0/management/openai-compatibility response fixture with two representative OpenAI-compatible providers.",
+      "content_type": "application/json",
+      "size_bytes": 2485,
+      "sha256": "f22d6050959191cc5bfd02ad6b69df54a69e59b408d0fe4ec79687c2dcec3807",
+      "canaries": [
+        "CANARY_OPENAI_COMPAT_KEY_8844",
+        "CANARY_OPENAI_COMPAT_KEY_8846",
+        "CANARY_OPENAI_COMPAT_PROXY_8845"
+      ]
+    },
+    {
+      "name": "providers-other.json",
+      "purpose": "Merged provider-pool fixture covering gemini-api-key, interactions-api-key, codex-api-key, xai-api-key, meta-api-key, and vertex-api-key response envelopes.",
+      "content_type": "application/json",
+      "size_bytes": 5138,
+      "sha256": "ecdf5e7fd1375c2fca2585f08974c588e7aed6de7237f2fb3e757f5bfb1c51a9",
+      "canaries": [
+        "CANARY_CODEX_KEY_2001",
+        "CANARY_GEMINI_KEY_1001",
+        "CANARY_INTERACTIONS_KEY_6001",
+        "CANARY_META_KEY_4001",
+        "CANARY_VERTEX_KEY_5001",
+        "CANARY_XAI_KEY_3001"
+      ]
+    },
+    {
+      "name": "api-keys.json",
+      "purpose": "GET /v0/management/api-keys response fixture containing long and short synthetic client keys.",
+      "content_type": "application/json",
+      "size_bytes": 73,
+      "sha256": "f2f28be1b4e5af80970f2948eb9a1cd682b3ddb656da20c7938dda8f2dbd78f7",
+      "canaries": [
+        "CANARY_CLIENT_KEY_11223344",
+        "SHORT888"
+      ]
+    },
+    {
+      "name": "api-key-usage.json",
+      "purpose": "GET /v0/management/api-key-usage bare-map fixture keyed by provider and base_url|api_key composite keys.",
+      "content_type": "application/json",
+      "size_bytes": 6520,
+      "sha256": "2838adedf956d087e65ea1ae69b8fcd441e3304e36fe5a906e67e538e23b74cb",
+      "canaries": [
+        "CANARY_CLAUDE_API_KEY_7701",
+        "CANARY_USAGE_MAP_KEY_3322",
+        "CANARY_USAGE_SECONDARY_KEY_3323"
+      ]
+    },
+    {
+      "name": "oauth-rules.json",
+      "purpose": "Merged OAuth policy fixture containing oauth-excluded-models, oauth-model-alias, and oauth-request-scoped-errors response envelopes.",
+      "content_type": "application/json",
+      "size_bytes": 975,
+      "sha256": "45c76aeec44831e9b334938747ad19515ae91ad16a81adfa3c247367b9b42523",
+      "canaries": []
+    },
+    {
+      "name": "plugins.json",
+      "purpose": "GET /v0/management/plugins response fixture covering cap-token-usage-tracker, freetier2api, and codex-fast-suffix.",
+      "content_type": "application/json",
+      "size_bytes": 3614,
+      "sha256": "a4eff55cf321159f42207e28041698c50bfc92d08ac83227b24c3d1e358e4931",
+      "canaries": []
+    },
+    {
+      "name": "plugin-config-sample.json",
+      "purpose": "GET /v0/management/plugins/:id/config raw object fixture including a synthetic plugin secret canary.",
+      "content_type": "application/json",
+      "size_bytes": 375,
+      "sha256": "ed707dda7b45e687d6246cdc6beedad9e594aae6ac6e7a64f04cd7050c7787df",
+      "canaries": [
+        "CANARY_PLUGIN_SECRET_8877"
+      ]
+    },
+    {
+      "name": "plugin-store.json",
+      "purpose": "GET /v0/management/plugin-store read-only catalog fixture with sources, source error shape, install states, update state, and direct/github-release install types.",
+      "content_type": "application/json",
+      "size_bytes": 3872,
+      "sha256": "cdda86dbcc054de3867d517c1b6171beafa7f03ac9626fb3c6055cd3423e5326",
+      "canaries": []
+    },
+    {
+      "name": "logs.json",
+      "purpose": "GET /v0/management/logs response fixture including cursor payload, cursor-reset behavior, and a bearer-token canary line.",
+      "content_type": "application/json",
+      "size_bytes": 767,
+      "sha256": "be95d9090ff52e636fff644a9a2728c0e4fc21ca7b1b554cae1061b71ca23c4f",
+      "canaries": [
+        "CANARY_LOG_TOKEN_2211"
+      ]
+    },
+    {
+      "name": "error-logs-list.json",
+      "purpose": "GET /v0/management/request-error-logs list response fixture.",
+      "content_type": "application/json",
+      "size_bytes": 266,
+      "sha256": "1be4517ee537fcfad1225d2b270e924ba03c4a0989ab043a44e64cbec5826f72",
+      "canaries": []
+    },
+    {
+      "name": "error-log-sample.txt",
+      "purpose": "Plain-text request error log fixture matching upstream request_logger_format.go sections and spacing, including request-body canary data.",
+      "content_type": "text/plain",
+      "size_bytes": 965,
+      "sha256": "77ae4c377d3d8b7d08eae7fb4d34a636b4ac9baf1c992eba9e83c16a03aad765",
+      "canaries": [
+        "CANARY_REQ_BODY_SECRET_1100"
+      ]
+    }
+  ],
+  "canaries": [
+    {
+      "value": "CANARY_AUTH_API_KEY_9988776655",
+      "description": "runtime-only auth account API key",
+      "files": [
+        "auth-files.json"
+      ]
+    },
+    {
+      "value": "CANARY_CLAUDE_API_KEY_7701",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-claude.json",
+        "api-key-usage.json"
+      ]
+    },
+    {
+      "value": "CANARY_CLAUDE_API_KEY_7702",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-claude.json"
+      ]
+    },
+    {
+      "value": "CANARY_CLAUDE_API_KEY_7703",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-claude.json"
+      ]
+    },
+    {
+      "value": "CANARY_CLAUDE_HDR_6655",
+      "description": "Claude upstream Authorization header secret",
+      "files": [
+        "providers-claude.json"
+      ]
+    },
+    {
+      "value": "CANARY_CLAUDE_PROXY_PASS_8899",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "providers-claude.json"
+      ]
+    },
+    {
+      "value": "CANARY_CLIENT_KEY_11223344",
+      "description": "long management client API key",
+      "files": [
+        "config.json",
+        "api-keys.json"
+      ]
+    },
+    {
+      "value": "CANARY_CODEX_KEY_2001",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-other.json"
+      ]
+    },
+    {
+      "value": "CANARY_CODEX_KEY_2002",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json"
+      ]
+    },
+    {
+      "value": "CANARY_GEMINI_KEY_1001",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-other.json"
+      ]
+    },
+    {
+      "value": "CANARY_GEMINI_KEY_1002",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json"
+      ]
+    },
+    {
+      "value": "CANARY_INTERACTIONS_KEY_6001",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-other.json"
+      ]
+    },
+    {
+      "value": "CANARY_KIRO_REFRESH_5544",
+      "description": "Kiro refresh token",
+      "files": [
+        "config.json"
+      ]
+    },
+    {
+      "value": "CANARY_LOG_TOKEN_2211",
+      "description": "bearer token embedded in a main-log line",
+      "files": [
+        "logs.json"
+      ]
+    },
+    {
+      "value": "CANARY_META_KEY_4001",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-other.json"
+      ]
+    },
+    {
+      "value": "CANARY_OPENAI_COMPAT_KEY_8844",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-openai-compat.json"
+      ]
+    },
+    {
+      "value": "CANARY_OPENAI_COMPAT_KEY_8846",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "providers-openai-compat.json"
+      ]
+    },
+    {
+      "value": "CANARY_OPENAI_COMPAT_PROXY_8845",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-openai-compat.json"
+      ]
+    },
+    {
+      "value": "CANARY_PLUGIN_SECRET_8877",
+      "description": "plugin configuration api_key secret",
+      "files": [
+        "plugin-config-sample.json"
+      ]
+    },
+    {
+      "value": "CANARY_PROBE_HEADER_443322",
+      "description": "quota probe authorization header secret",
+      "files": [
+        "auth-files.json"
+      ]
+    },
+    {
+      "value": "CANARY_PROXY_PASS_7766",
+      "description": "global proxy userinfo password",
+      "files": [
+        "config.json"
+      ]
+    },
+    {
+      "value": "CANARY_REQ_BODY_SECRET_1100",
+      "description": "secret embedded in request and upstream request bodies",
+      "files": [
+        "error-log-sample.txt"
+      ]
+    },
+    {
+      "value": "CANARY_USAGE_MAP_KEY_3322",
+      "description": "primary composite usage-map API key",
+      "files": [
+        "api-key-usage.json"
+      ]
+    },
+    {
+      "value": "CANARY_USAGE_SECONDARY_KEY_3323",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "api-key-usage.json"
+      ]
+    },
+    {
+      "value": "CANARY_VERTEX_KEY_5001",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-other.json"
+      ]
+    },
+    {
+      "value": "CANARY_XAI_KEY_3001",
+      "description": "synthetic provider credential or proxy secret canary",
+      "files": [
+        "config.json",
+        "providers-other.json"
+      ]
+    },
+    {
+      "value": "SHORT888",
+      "description": "short management client API key boundary case",
+      "files": [
+        "config.json",
+        "api-keys.json"
+      ]
+    }
+  ]
+}

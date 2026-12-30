@@ -1,0 +1,86 @@
+# Build artifacts
+build/
+dist/
+/bin/
+out/
+*.exe
+*.dll
+resources/windows-amd64/preview/mermaid.min.js
+*.so
+*.dylib
+*.apk
+*.aab
+*.msix
+*.appinstaller
+
+# Go
+*.test
+*.out
+coverage.txt
+
+# Frontend / Node / pnpm
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+.pnpm-store/
+.npmrc
+frontend/.npmrc
+
+# Generated MyGo bindings (adjust if committed later)
+# frontend/src/bindings/
+
+# Local databases & runtime data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db-journal
+*.sqlite-journal
+*.sentinel
+CPAQuota.vault/
+*.vault
+CPAQuota.connection.json
+CPAQuota.ui.json
+gateway.addr
+mcp_servers.json
+mcp_control/
+grant_endpoint.json
+*.log
+*.dmp
+*.tmp
+*.bak
+
+# Secrets & certificates
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+*.crt
+*.cer
+*.der
+*.ppk
+*.kdbx
+*.ovpn
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+/.agents/
+/.agent/
+/.gemini/
+/.cursor/
+
+# Local design audit screenshots (keep markdown reports, exclude large PNG dumps)
+docs/design-audit/screenshots/
+docs/design-audit/screenshots-*/

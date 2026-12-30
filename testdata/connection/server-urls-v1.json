@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "fixture": "connection.server-urls.v1",
+  "description": "Offline golden vectors for CPA server URL canonicalization and rejection rules.",
+  "invariants": [
+    "INV-001"
+  ],
+  "sourceAnchors": [
+    "docs/CONTRACTS.md#inv-001",
+    "docs/source-extract/01-core-quota-cap.md#21-url-规范化与安全拒绝规则"
+  ],
+  "canonicalRules": {
+    "trim": "leading/trailing Unicode whitespace and newlines only",
+    "scheme": "https only; canonical lowercase",
+    "host": "required, non-empty, canonical lowercase",
+    "port": "1...65535; omit default 443",
+    "forbid": [
+      "userinfo",
+      "query",
+      "fragment",
+      "backslash in the original absolute string",
+      "decoded path segments equal to . or ..",
+      "decoded path segments containing / or \\"
+    ],
+    "suffixStrip": "trim trailing slash, strip at most one trailing /v0/management or /management.html, then trim trailing slash again",
+    "serverIdentifier": "the canonical base URL string, including any reverse-proxy prefix"
+  },
+  "cases": [
+    {
+      "id": "accept-trim-mixed-case-default-port-proxy-management-suffix",
+      "input": " HTTPS://CPA.EXAMPLE:443/proxy/v0/management/ ",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example/proxy",
+        "serverIdentifier": "https://cpa.example/proxy",
+        "assertions": [
+          "scheme and host are lowercased",
+          "default port 443 is omitted",
+          "reverse-proxy prefix /proxy is preserved",
+          "one trailing /v0/management suffix is stripped",
+          "outer whitespace is trimmed"
+        ]
+      }
+    },
+    {
+      "id": "accept-default-port-443-is-omitted",
+      "input": "https://cpa.example:443",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example",
+        "serverIdentifier": "https://cpa.example",
+        "assertions": [
+          "default port is not present in the canonical URL"
+        ]
+      }
+    },
+    {
+      "id": "accept-reverse-proxy-prefix-trailing-slash",
+      "input": "https://cpa.example/proxy/",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example/proxy",
+        "serverIdentifier": "https://cpa.example/proxy",
+        "assertions": [
+          "non-management reverse-proxy prefix is preserved",
+          "trailing slash is removed"
+        ]
+      }
+    },
+    {
+      "id": "accept-strip-v0-management-suffix-once-at-root",
+      "input": "https://cpa.example/v0/management/",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example",
+        "serverIdentifier": "https://cpa.example",
+        "assertions": [
+          "the management endpoint suffix is not part of the base URL"
+        ]
+      }
+    },
+    {
+      "id": "accept-strip-management-html-suffix-once-under-prefix",
+      "input": "https://cpa.example/proxy/management.html",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example/proxy",
+        "serverIdentifier": "https://cpa.example/proxy",
+        "assertions": [
+          "/management.html is stripped once",
+          "the reverse-proxy prefix remains"
+        ]
+      }
+    },
+    {
+      "id": "accept-strip-only-one-management-html-suffix",
+      "input": "https://cpa.example/management.html/management.html",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example/management.html",
+        "serverIdentifier": "https://cpa.example/management.html",
+        "assertions": [
+          "/management.html stripping is single-pass, not recursive"
+        ]
+      }
+    },
+    {
+      "id": "accept-strip-only-one-management-suffix",
+      "input": "https://cpa.example/v0/management/v0/management/",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example/v0/management",
+        "serverIdentifier": "https://cpa.example/v0/management",
+        "assertions": [
+          "suffix stripping is single-pass, not recursive"
+        ]
+      }
+    },
+    {
+      "id": "accept-legal-explicit-port-8443",
+      "input": "https://CPA.example:8443/proxy",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example:8443/proxy",
+        "serverIdentifier": "https://cpa.example:8443/proxy",
+        "assertions": [
+          "non-default ports in 1...65535 are preserved",
+          "host is lowercased"
+        ]
+      }
+    },
+    {
+      "id": "accept-trim-whitespace-without-touching-path",
+      "input": "\thttps://cpa.example/prefix\n",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example/prefix",
+        "serverIdentifier": "https://cpa.example/prefix",
+        "assertions": [
+          "leading tab and trailing newline are removed",
+          "inner path text is preserved"
+        ]
+      }
+    },
+    {
+      "id": "accept-empty-path-normalizes-to-host",
+      "input": "https://cpa.example/",
+      "expect": {
+        "outcome": "accept",
+        "canonical": "https://cpa.example",
+        "serverIdentifier": "https://cpa.example",
+        "assertions": [
+          "root trailing slash is removed"
+        ]
+      }
+    },
+    {
+      "id": "reject-http-scheme",
+      "input": "http://cpa.example",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "scheme-not-https"
+      }
+    },
+    {
+      "id": "reject-ftp-scheme",
+      "input": "ftp://cpa.example",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "scheme-not-https"
+      }
+    },
+    {
+      "id": "reject-file-scheme",
+      "input": "file:///etc/passwd",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "scheme-not-https"
+      }
+    },
+    {
+      "id": "reject-userinfo",
+      "input": "https://user:pass@cpa.example",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "userinfo-present"
+      }
+    },
+    {
+      "id": "reject-query",
+      "input": "https://cpa.example/proxy?a=1",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "query-present"
+      }
+    },
+    {
+      "id": "reject-fragment",
+      "input": "https://cpa.example/proxy#x",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "fragment-present"
+      }
+    },
+    {
+      "id": "reject-backslash-in-original-string",
+      "input": "https://cpa.example\\proxy",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "backslash-present"
+      }
+    },
+    {
+      "id": "reject-encoded-dotdot-segment",
+      "input": "https://cpa.example/%2e%2e/proxy",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "dot-segment-after-decoding"
+      }
+    },
+    {
+      "id": "reject-literal-dotdot-segment",
+      "input": "https://cpa.example/../proxy",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "dot-segment-after-decoding"
+      }
+    },
+    {
+      "id": "reject-literal-dot-segment",
+      "input": "https://cpa.example/./proxy",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "dot-segment-after-decoding"
+      }
+    },
+    {
+      "id": "reject-encoded-slash-in-segment",
+      "input": "https://cpa.example/proxy%2Fsecret",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "encoded-slash-in-segment"
+      }
+    },
+    {
+      "id": "reject-encoded-backslash-in-segment",
+      "input": "https://cpa.example/proxy%5Csecret",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "encoded-backslash-in-segment"
+      }
+    },
+    {
+      "id": "reject-port-zero",
+      "input": "https://cpa.example:0",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "port-out-of-range"
+      }
+    },
+    {
+      "id": "reject-port-65536",
+      "input": "https://cpa.example:65536",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "port-out-of-range"
+      }
+    },
+    {
+      "id": "reject-empty-host",
+      "input": "https:///proxy",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "empty-host"
+      }
+    },
+    {
+      "id": "reject-empty-string",
+      "input": "",
+      "expect": {
+        "outcome": "reject",
+        "error": "invalidServer",
+        "reason": "empty-input"
+      }
+    }
+  ]
+}

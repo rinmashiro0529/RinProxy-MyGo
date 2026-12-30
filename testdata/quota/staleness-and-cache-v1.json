@@ -1,0 +1,441 @@
+{
+  "schemaVersion": 1,
+  "fixture": "quota.staleness-and-cache.v1",
+  "description": "Offline golden vectors for quota snapshot staleness boundaries and the separate 60-second live cache admission rules.",
+  "invariants": [
+    "INV-011"
+  ],
+  "sourceAnchors": [
+    "docs/CONTRACTS.md#inv-011",
+    "docs/source-extract/01-core-quota-cap.md#34-账号级-429-与-force-的真实边界",
+    "docs/source-extract/01-core-quota-cap.md#45-unknown--unlimited--zero-时间与时效规则"
+  ],
+  "rules": {
+    "staleness": "passive uses only observedAt; live uses observedAt ?? fetchedAt; missing/non-finite timestamp, future skew > 60s, or age >= maximumAgeSeconds is stale",
+    "liveCache": "with force=false, a cached live snapshot is admitted only when 0 <= nowUnix - fetchedAt < cacheLifetimeSeconds and the prior error is not management-blocking; force=true bypasses only this cache, never cooldowns or other blocks",
+    "testPrecondition": "managementCircuitOpen is explicit in every liveCache case; false means the management coordinator and unrelated account prerequisites are otherwise eligible so the cache admission decision is isolated"
+  },
+  "cases": [
+    {
+      "id": "stale-passive-future-exactly-60s-is-not-stale",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "passive",
+          "observedAt": 1900000060,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": false,
+        "effectiveTimestampField": "observedAt",
+        "effectiveTimestamp": 1900000060,
+        "ageSeconds": -60,
+        "reason": "future-skew-at-inclusive-60s-boundary"
+      }
+    },
+    {
+      "id": "stale-passive-future-61s-is-stale",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "passive",
+          "observedAt": 1900000061,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": true,
+        "effectiveTimestampField": "observedAt",
+        "effectiveTimestamp": 1900000061,
+        "ageSeconds": -61,
+        "reason": "future-skew-over-60s"
+      }
+    },
+    {
+      "id": "stale-passive-age-zero-is-not-stale",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "passive",
+          "observedAt": 1900000000,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": false,
+        "effectiveTimestampField": "observedAt",
+        "effectiveTimestamp": 1900000000,
+        "ageSeconds": 0,
+        "reason": "fresh-at-zero-age"
+      }
+    },
+    {
+      "id": "stale-passive-age-299s-is-not-stale",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "passive",
+          "observedAt": 1899999701,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": false,
+        "effectiveTimestampField": "observedAt",
+        "effectiveTimestamp": 1899999701,
+        "ageSeconds": 299,
+        "reason": "below-maximum-age"
+      }
+    },
+    {
+      "id": "stale-passive-age-300s-is-stale",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "passive",
+          "observedAt": 1899999700,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": true,
+        "effectiveTimestampField": "observedAt",
+        "effectiveTimestamp": 1899999700,
+        "ageSeconds": 300,
+        "reason": "age-at-inclusive-maximum-age-boundary"
+      }
+    },
+    {
+      "id": "stale-passive-missing-observed-at-is-stale-even-when-fetched-now",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "passive",
+          "observedAt": null,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": true,
+        "effectiveTimestampField": null,
+        "effectiveTimestamp": null,
+        "ageSeconds": null,
+        "reason": "passive-missing-observed-at"
+      }
+    },
+    {
+      "id": "stale-live-without-observed-at-uses-fetched-at",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "live",
+          "observedAt": null,
+          "fetchedAt": 1899999990
+        }
+      },
+      "expect": {
+        "stale": false,
+        "effectiveTimestampField": "fetchedAt",
+        "effectiveTimestamp": 1899999990,
+        "ageSeconds": 10,
+        "reason": "live-fetched-at-fallback"
+      }
+    },
+    {
+      "id": "stale-live-observed-at-wins-over-newer-fetched-at",
+      "suite": "isStale",
+      "input": {
+        "nowUnix": 1900000000,
+        "maximumAgeSeconds": 300,
+        "snapshot": {
+          "source": "live",
+          "observedAt": 1899999700,
+          "fetchedAt": 1900000000
+        }
+      },
+      "expect": {
+        "stale": true,
+        "effectiveTimestampField": "observedAt",
+        "effectiveTimestamp": 1899999700,
+        "ageSeconds": 300,
+        "reason": "live-observed-at-preferred"
+      }
+    },
+    {
+      "id": "cache-hit-at-zero-age",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": true,
+        "requestAttempted": false,
+        "reason": "age-zero-inside-cache-lifetime"
+      }
+    },
+    {
+      "id": "cache-hit-at-59s",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1899999941
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": true,
+        "requestAttempted": false,
+        "reason": "age-below-60s"
+      }
+    },
+    {
+      "id": "cache-miss-at-exactly-60s",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1899999940
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": true,
+        "reason": "age-at-exclusive-60s-cache-boundary"
+      }
+    },
+    {
+      "id": "cache-miss-when-clock-moves-backwards",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1899999999,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": true,
+        "reason": "negative-cache-age-not-admitted"
+      }
+    },
+    {
+      "id": "cache-miss-for-passive-snapshot-even-when-fresh",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "passive",
+          "fetchedAt": 1900000000
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": true,
+        "reason": "only-live-source-uses-live-cache"
+      }
+    },
+    {
+      "id": "cache-miss-with-management-blocking-error",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": {
+          "kind": "managementUnauthorized",
+          "layer": "management",
+          "managementBlocking": true
+        },
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": true,
+        "reason": "management-blocking-error-disqualifies-cache-when-management-circuit-is-otherwise-eligible"
+      }
+    },
+    {
+      "id": "cache-hit-with-non-management-blocking-error",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": {
+          "kind": "upstreamFailure",
+          "layer": "upstream",
+          "managementBlocking": false
+        },
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": true,
+        "requestAttempted": false,
+        "reason": "non-management-blocking-error-does-not-disqualify-live-cache"
+      }
+    },
+    {
+      "id": "cache-miss-without-fetched-at",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": null
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": true,
+        "reason": "missing-fetch-time-cannot-prove-cache-freshness"
+      }
+    },
+    {
+      "id": "cache-freshness-does-not-bypass-account-cooldown-even-without-force",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": false,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": {
+          "kind": "rateLimited",
+          "layer": "upstream",
+          "managementBlocking": false,
+          "retryAt": 1900000030
+        },
+        "accountCoolingUntil": 1900000030
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": false,
+        "blockedBy": "account-rate-limit-cooldown",
+        "error": {
+          "kind": "rateLimited",
+          "layer": "upstream",
+          "retryAt": 1900000030
+        },
+        "reason": "account-cooldown-is-checked-before-live-cache-admission"
+      }
+    },
+    {
+      "id": "force-true-bypasses-fresh-live-cache",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": true,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": null,
+        "accountCoolingUntil": null
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": true,
+        "reason": "force-bypasses-only-live-cache"
+      }
+    },
+    {
+      "id": "force-true-does-not-bypass-account-cooldown",
+      "suite": "liveCache",
+      "input": {
+        "nowUnix": 1900000000,
+        "cacheLifetimeSeconds": 60,
+        "managementCircuitOpen": false,
+        "force": true,
+        "snapshot": {
+          "source": "live",
+          "fetchedAt": 1900000000
+        },
+        "existingError": {
+          "kind": "rateLimited",
+          "layer": "upstream",
+          "managementBlocking": false,
+          "retryAt": 1900000030
+        },
+        "accountCoolingUntil": 1900000030
+      },
+      "expect": {
+        "cacheHit": false,
+        "requestAttempted": false,
+        "blockedBy": "account-rate-limit-cooldown",
+        "error": {
+          "kind": "rateLimited",
+          "layer": "upstream",
+          "retryAt": 1900000030
+        },
+        "reason": "force-cannot-bypass-cooldown"
+      }
+    }
+  ]
+}

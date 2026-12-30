@@ -1,0 +1,19 @@
+[
+  {"status":400,"detail":{"message":"Model does not support tools"},"rejected":true},
+  {"status":422,"detail":{"message":"Function calling is not supported on this model"},"rejected":true},
+  {"status":400,"detail":{"param":"tools","code":"unsupported_parameter"},"rejected":true},
+  {"status":422,"detail":{"message":"Unknown parameter: `tools`"},"rejected":true},
+  {"status":422,"detail":{"param":"tools","message":"This parameter is not supported on this model"},"rejected":true},
+  {"status":422,"detail":{"message":"Unsupported parameter: 'tools[0].function.name'"}},
+  {"status":400,"detail":{"message":"Unknown field tools.function"}},
+  {"status":400,"detail":{"message":"Model does not support tools","code":"access_denied"}},
+  {"status":422,"detail":{"param":"tools","message":"Invalid arguments for tools"}},
+  {"status":422,"detail":{"message":"Unsupported parameter 'tools': invalid tool_call_id"}},
+  {"status":400,"detail":{"message":"Unsupported parameter 'tools': invalid argument"}},
+  {"status":400,"detail":{"message":"tools unsupported","code":"context_length_exceeded"}},
+  {"status":400,"detail":{"message":"tools unsupported","type":"authentication_error"}},
+  {"status":422,"detail":{"message":"safety filter: tools unsupported"}},
+  {"status":400,"detail":{"message":"Unsupported JSON schema in tools"}},
+  {"status":403,"detail":{"message":"Model does not support tools"}},
+  {"status":200,"detail":{"message":"Model does not support tools"}}
+]

@@ -1,0 +1,10 @@
+[
+  {"name":"allowed list","model":"gpt","effort":"max","status":422,"error":{"error":{"message":"Invalid value 'max'. Supported values are low, medium and high.","param":"reasoning_effort"}},"wire":"high","applied":"high"},
+  {"name":"off minimal maps to low","model":"gpt","effort":"off","status":400,"error":{"error":{"message":"Invalid value 'none' for reasoning_effort"}},"wire":"minimal","applied":"low"},
+  {"name":"whole parameter","model":"gpt","effort":"high","status":400,"error":{"error":{"message":"Unknown parameter reasoning_effort"}},"omitted":true},
+  {"name":"adaptive value","model":"claude-5","effort":"xhigh","status":400,"error":{"error":{"message":"Invalid value for output_config.effort. Allowed values: medium, low"}},"wire":"medium","style":"adaptive","applied":"medium","maxTokens":16384},
+  {"name":"adaptive to budget","model":"claude","effort":"high","status":400,"error":{"error":{"message":"thinking.type: input should be 'enabled'"}},"style":"budget","budget":16384,"maxTokens":24576,"applied":"high"},
+  {"name":"budget to adaptive","model":"claude-opus-4-5","effort":"max","status":400,"error":{"error":{"message":"thinking.budget_tokens deprecated; use adaptive"}},"wire":"max","style":"adaptive","applied":"max","maxTokens":16384},
+  {"name":"learn ceiling","model":"claude-sonnet-4-5","effort":"max","status":400,"error":{"error":{"message":"max_tokens: 40960 > 8192"}},"style":"budget","maxTokens":8192,"budget":7168,"applied":"low"},
+  {"name":"too small for budget","model":"claude-sonnet-4-5","effort":"max","status":400,"error":{"error":{"message":"max_tokens: maximum allowed is 1024"}},"maxTokens":1024,"omitted":true}
+]

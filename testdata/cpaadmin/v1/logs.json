@@ -1,0 +1,11 @@
+{
+  "lines": [
+    "time=\"2026-11-30T07:59:50Z\" level=info msg=\"management request completed\" method=GET path=/v0/management/auth-files status=200",
+    "time=\"2026-11-30T07:59:51Z\" level=warning msg=\"synthetic captured bearer for leak test\" authorization=\"Bearer CANARY_LOG_TOKEN_2211\"",
+    "time=\"2026-11-30T08:00:00Z\" level=error msg=\"upstream request failed\" status=429 provider=codex auth_index=a1f4c9d2e8b64701"
+  ],
+  "line-count": 3,
+  "latest-timestamp": 1796025600,
+  "next-cursor": "eyJ2IjoxLCJmaWxlIjoibWFpbi5sb2ciLCJvZmZzZXQiOjgxOTIsInNpemUiOjgxOTIsIm1vZFRpbWUiOjE3OTYwMjU2MDAsIm1vZFRpbWVVbml4TmFubyI6MTc5NjAyNTYwMDAwMDAwMDAwMCwibGF0ZXN0VGltZXN0YW1wIjoxNzk2MDI1NjAwLCJmaW5nZXJwcmludCI6IkFRSURCQVVHQndnSkNnc00ifQ",
+  "cursor-reset": true
+}

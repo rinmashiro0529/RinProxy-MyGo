@@ -1,0 +1,9 @@
+: synthetic heartbeat
+data: {"choices":[{"delta":{"reasoning":"unused","reasoning_content":"plan"}}]}
+
+data: {"choices":[
+data: {"delta":{"content":"hello"}}]}
+
+data: {"choices":[],"usage":{"prompt_tokens":7,"completion_tokens":3,"completion_tokens_details":{"reasoning_tokens":2},"total_tokens":10}}
+
+data: [DONE]

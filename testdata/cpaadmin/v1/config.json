@@ -1,0 +1,593 @@
+{
+  "proxy-url": "socks5://canaryuser:CANARY_PROXY_PASS_7766@proxy.example.invalid:1080",
+  "qoder": {},
+  "disable-image-generation": false,
+  "gpt-image-2-base-model": "gpt-5.4-mini",
+  "enable-gemini-cli-endpoint": false,
+  "video-result-auth-cache-ttl": "3h",
+  "force-model-prefix": true,
+  "request-log": false,
+  "claude-code": {
+    "disable-cloaking-model-list": false
+  },
+  "api-keys": [
+    "CANARY_CLIENT_KEY_11223344",
+    "SHORT888"
+  ],
+  "passthrough-headers": false,
+  "streaming": {
+    "keepalive-seconds": 15,
+    "bootstrap-retries": 1,
+    "stream-connect-timeout-seconds": 20
+  },
+  "nonstream-keepalive-interval": 15,
+  "tls": {
+    "enable": false,
+    "cert": "",
+    "key": ""
+  },
+  "credential-concurrency": {
+    "lifecycle-config-revision": 1,
+    "observation-barrier-revision": 1,
+    "cpa-heartbeat-timeout": 3000000000,
+    "cpa-cancel-bound": 5000000000,
+    "reclaim-grace": 5000000000,
+    "cleanup-interval": 5000000000,
+    "release-flush-interval": 250000000,
+    "release-max-backoff": 2000000000,
+    "busy-retry-min": 250000000,
+    "busy-retry-max": 1000000000,
+    "max-limit": 1000000
+  },
+  "credential-in-flight": {
+    "snapshot-interval": "2s",
+    "stale-after": "10s",
+    "max-part-bytes": 262144,
+    "max-part-count": 64,
+    "max-revision-bytes": 16777216,
+    "max-aggregate-groups": 100000,
+    "max-details": 10000,
+    "max-string-bytes": 256,
+    "staging-retention": "1m"
+  },
+  "plugins": {
+    "enabled": true,
+    "dir": "plugins",
+    "store-sources": [
+      "https://registry.example.invalid/plugins/registry.json"
+    ],
+    "auth-revision": 1,
+    "configs": {
+      "cap-token-usage-tracker": {
+        "enabled": true,
+        "priority": 10
+      },
+      "codex-fast-suffix": {
+        "enabled": true,
+        "priority": 20
+      },
+      "freetier2api": {
+        "enabled": false,
+        "priority": 30
+      }
+    }
+  },
+  "debug": true,
+  "pprof": {
+    "enable": false,
+    "addr": "127.0.0.1:8316"
+  },
+  "discovery": {
+    "enabled": false,
+    "service-name": "cpa-synthetic",
+    "service-type": "_ai-gateway._tcp",
+    "subtypes": [
+      "_responses",
+      "_messages"
+    ],
+    "interfaces": {
+      "include": [],
+      "exclude": []
+    },
+    "auth-required": true,
+    "advertise-management": false
+  },
+  "commercial-mode": false,
+  "logging-to-file": true,
+  "logs-max-total-size-mb": 128,
+  "error-logs-max-files": 10,
+  "usage-statistics-enabled": true,
+  "redis-usage-queue-retention-seconds": 60,
+  "disable-cooling": false,
+  "save-cooldown-status": true,
+  "transient-error-cooldown-seconds": 60,
+  "auth-auto-refresh-workers": 4,
+  "request-retry": 3,
+  "max-retry-credentials": 2,
+  "max-retry-interval": 30,
+  "quota-exceeded": {
+    "switch-project": true,
+    "switch-preview-model": true,
+    "antigravity-credits": true
+  },
+  "routing": {
+    "strategy": "round-robin",
+    "session-affinity": true,
+    "session-affinity-ttl": "1h",
+    "session-affinity-subagents": true
+  },
+  "ws-auth": true,
+  "antigravity-signature-cache-enabled": true,
+  "antigravity-signature-bypass-strict": false,
+  "antigravity": {
+    "sensitive-words": [],
+    "connection-pool": {
+      "enabled": true,
+      "idle-conn-timeout": "30s",
+      "max-idle-conns-per-host": 2
+    }
+  },
+  "devin": {
+    "sensitive-words": []
+  },
+  "gemini-api-key": [
+    {
+      "api-key": "CANARY_GEMINI_KEY_1001",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://gemini.example.invalid/v1beta",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "gemini-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "9e11a10000000001"
+    },
+    {
+      "api-key": "CANARY_GEMINI_KEY_1002",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://gemini-backup.example.invalid/v1beta",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "gemini-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "9e11a10000000002"
+    }
+  ],
+  "kiro": [
+    {
+      "token-file": "auths/kiro-canary.json",
+      "refresh-token": "CANARY_KIRO_REFRESH_5544",
+      "profile-arn": "arn:aws:sso:::instance/ssoins-canary",
+      "region": "us-east-1",
+      "start-url": "https://sso.example.invalid/start",
+      "proxy-url": "",
+      "agent-task-type": "synthetic",
+      "preferred-endpoint": "synthetic"
+    }
+  ],
+  "kiro-fingerprint": {
+    "oidc-sdk-version": "1.0.0",
+    "runtime-sdk-version": "1.0.0",
+    "streaming-sdk-version": "1.0.0",
+    "os-type": "windows",
+    "os-version": "synthetic",
+    "node-version": "synthetic",
+    "kiro-version": "synthetic",
+    "kiro-hash": "synthetic"
+  },
+  "kiro-preferred-endpoint": "synthetic",
+  "kiro-rate-limit": {
+    "enabled": true,
+    "min-token-interval": "1s",
+    "max-token-interval": "5s",
+    "daily-max-requests": 100,
+    "jitter-percent": 10,
+    "backoff-base": "1s",
+    "backoff-max": "30s",
+    "backoff-multiplier": 2,
+    "suspend-cooldown": "5m"
+  },
+  "kiro-system-prompt-inject-enable": true,
+  "kiro-truncation-detector-enable": true,
+  "kiro-extract-thinking-tag-enable": true,
+  "interactions-api-key": [
+    {
+      "api-key": "CANARY_INTERACTIONS_KEY_6001",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://interactions.example.invalid/v1beta",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "gemini-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "1e7ac71000000001"
+    }
+  ],
+  "codex-api-key": [
+    {
+      "api-key": "CANARY_CODEX_KEY_2001",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://codex.example.invalid/v1",
+      "websockets": false,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "codex-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "c0dex10000000001"
+    },
+    {
+      "api-key": "CANARY_CODEX_KEY_2002",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://codex-backup.example.invalid/v1",
+      "websockets": false,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "codex-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "c0dex10000000002"
+    }
+  ],
+  "xai-api-key": [
+    {
+      "api-key": "CANARY_XAI_KEY_3001",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://xai.example.invalid/v1",
+      "websockets": false,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "codex-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "xa11000000000001"
+    }
+  ],
+  "meta-api-key": [
+    {
+      "api-key": "CANARY_META_KEY_4001",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://meta.example.invalid/v1",
+      "websockets": false,
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "gpt-5.1-codex",
+          "alias": "codex-synthetic",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "me7a100000000001"
+    }
+  ],
+  "xai": {
+    "inject-x-search": false
+  },
+  "codex": {
+    "identity-confuse": false,
+    "disable-codex-cloaking": false,
+    "stream-bootstrap-buffering": true,
+    "stream-bootstrap-timeout": "20s",
+    "optimize-multi-agent-v2": true,
+    "orphan-delegation-compatibility": false,
+    "model-level-cooling": true,
+    "live-media-relay": {
+      "enabled": false,
+      "max-sessions": 0,
+      "disable-private-remote-ips": true,
+      "public-ip": "",
+      "udp-port-min": 0,
+      "udp-port-max": 0,
+      "ice-servers": [
+        {
+          "urls": [
+            "stun:stun.example.invalid:3478"
+          ]
+        }
+      ]
+    },
+    "response-steering": false
+  },
+  "codex-header-defaults": {
+    "user-agent": "codex-cli/synthetic",
+    "beta-features": "synthetic"
+  },
+  "claude": {
+    "model-level-cooling": true
+  },
+  "claude-api-key": [
+    {
+      "api-key": "CANARY_CLAUDE_API_KEY_7701",
+      "priority": 0,
+      "weight": 5,
+      "base-url": "https://claude-upstream.example.invalid/v1",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "claude-sonnet-4-5",
+          "alias": "sonnet-synthetic",
+          "display-name": "Synthetic claude-sonnet-4-5",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "c1aa11ce00000001"
+    },
+    {
+      "api-key": "CANARY_CLAUDE_API_KEY_7702",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "https://claude-backup.example.invalid/v1",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "claude-sonnet-4-5",
+          "alias": "sonnet-synthetic",
+          "display-name": "Synthetic claude-sonnet-4-5",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "c1aa11ce00000002"
+    },
+    {
+      "api-key": "CANARY_CLAUDE_API_KEY_7703",
+      "priority": 0,
+      "weight": 1,
+      "base-url": "",
+      "proxy-url": "",
+      "models": [
+        {
+          "name": "claude-sonnet-4-5",
+          "alias": "sonnet-synthetic",
+          "display-name": "Synthetic claude-sonnet-4-5",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "excluded-models": [],
+      "auth-index": "c1aa11ce00000003"
+    }
+  ],
+  "claude-header-defaults": {
+    "user-agent": "claude-cli/synthetic",
+    "package-version": "0.0.0",
+    "runtime-version": "synthetic",
+    "os": "windows",
+    "arch": "amd64",
+    "timeout": "30s",
+    "timezone": "UTC",
+    "stabilize-device-profile": true
+  },
+  "disable-claude-cloak-mode": false,
+  "openai-compatibility": [
+    {
+      "name": "synthetic-openai",
+      "priority": 5,
+      "disabled": false,
+      "prefix": "syn",
+      "base-url": "https://upstream.example.invalid/v1",
+      "api-key-entries": [
+        {
+          "api-key": "CANARY_OPENAI_COMPAT_KEY_8844",
+          "weight": 3,
+          "proxy-url": "http://compatuser:CANARY_OPENAI_COMPAT_PROXY_8845@proxy.example.invalid:8080"
+        }
+      ],
+      "models": [
+        {
+          "name": "synthetic-chat-large",
+          "alias": "syn/chat-large",
+          "input-modalities": [
+            "text",
+            "image"
+          ],
+          "use-max-completion-tokens": true,
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "headers": {},
+      "support-prompt-cache-key": true
+    },
+    {
+      "name": "synthetic-vision",
+      "priority": 1,
+      "disabled": true,
+      "prefix": "vision",
+      "base-url": "https://vision.example.invalid/v1",
+      "api-key-entries": [],
+      "models": [],
+      "headers": {},
+      "support-prompt-cache-key": false
+    }
+  ],
+  "vertex-api-key": [
+    {
+      "api-key": "CANARY_VERTEX_KEY_5001",
+      "priority": 2,
+      "weight": 1,
+      "prefix": "vx",
+      "base-url": "https://vertex.example.invalid",
+      "proxy-url": "",
+      "headers": {},
+      "models": [
+        {
+          "name": "gemini-3-pro-preview",
+          "alias": "vx/pro",
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        }
+      ],
+      "excluded-models": [],
+      "auth-index": "ve7ex10000000001"
+    }
+  ],
+  "ampcode": {
+    "upstream-url": "https://amp.example.invalid",
+    "upstream-api-key": "",
+    "upstream-api-keys": [],
+    "restrict-management-to-localhost": true,
+    "model-mappings": [
+      {
+        "from": "amp-synthetic",
+        "to": "syn/chat-large",
+        "regex": false
+      }
+    ],
+    "force-model-mappings": false
+  },
+  "oauth-excluded-models": {
+    "claude": [
+      "claude-opus-4-1"
+    ],
+    "codex": [
+      "gpt-5.1-codex-mini"
+    ]
+  },
+  "oauth-model-alias": {
+    "claude": [
+      {
+        "name": "claude-sonnet-4-5",
+        "alias": "sonnet-latest",
+        "fork": true,
+        "display-name": "Sonnet Latest",
+        "force-mapping": true
+      }
+    ]
+  },
+  "oauth-request-scoped-errors": {
+    "codex": [
+      {
+        "status": 400,
+        "match": [
+          "usage_limit_reached"
+        ],
+        "match-regexr": [
+          "rate.?limit"
+        ],
+        "action": "stop-and-cooldown"
+      }
+    ]
+  },
+  "payload": {
+    "default": [],
+    "default-raw": [],
+    "override": [],
+    "override-raw": [],
+    "filter": []
+  },
+  "incognito-browser": false
+}

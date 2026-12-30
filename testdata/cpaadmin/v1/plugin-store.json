@@ -1,0 +1,123 @@
+{
+  "plugins_enabled": true,
+  "plugins_dir": "plugins",
+  "sources": [
+    {
+      "id": "official-synthetic",
+      "name": "Synthetic Official",
+      "url": "https://registry.example.invalid/plugins/registry.json"
+    }
+  ],
+  "source_errors": [
+    {
+      "source_id": "mirror-synthetic",
+      "source_name": "Synthetic Mirror",
+      "source_url": "https://mirror.example.invalid/registry.json",
+      "message": "synthetic source unavailable"
+    }
+  ],
+  "plugins": [
+    {
+      "store_id": "official-synthetic/cap-token-usage-tracker",
+      "source_id": "official-synthetic",
+      "source_name": "Synthetic Official",
+      "source_url": "https://registry.example.invalid/plugins/registry.json",
+      "id": "cap-token-usage-tracker",
+      "name": "CAP Token Usage Tracker",
+      "description": "Synthetic token usage statistics plugin.",
+      "author": "synthetic-author",
+      "version": "1.4.0",
+      "repository": "https://plugins.example.invalid/cap-token-usage-tracker",
+      "install_type": "github-release",
+      "auth_required": false,
+      "auth_configured": false,
+      "homepage": "https://plugins.example.invalid/cap-token-usage-tracker",
+      "license": "MIT",
+      "tags": [
+        "usage",
+        "statistics"
+      ],
+      "installed": true,
+      "installed_version": "1.4.0",
+      "installed_source_id": "official-synthetic",
+      "install_source_status": "matched",
+      "path": "plugins/cap-token-usage-tracker.exe",
+      "configured": true,
+      "registered": true,
+      "enabled": true,
+      "effective_enabled": true,
+      "update_available": false
+    },
+    {
+      "store_id": "official-synthetic/codex-fast-suffix",
+      "source_id": "official-synthetic",
+      "source_name": "Synthetic Official",
+      "source_url": "https://registry.example.invalid/plugins/registry.json",
+      "id": "codex-fast-suffix",
+      "name": "Codex Fast Suffix",
+      "description": "Synthetic Codex suffix plugin.",
+      "author": "synthetic-author",
+      "version": "0.8.1",
+      "repository": "https://plugins.example.invalid/codex-fast-suffix",
+      "install_type": "direct",
+      "auth_required": false,
+      "auth_configured": false,
+      "platforms": [
+        {
+          "goos": "windows",
+          "goarch": "amd64"
+        },
+        {
+          "goos": "linux",
+          "goarch": "amd64"
+        }
+      ],
+      "homepage": "https://plugins.example.invalid/codex-fast-suffix",
+      "license": "MIT",
+      "tags": [
+        "codex",
+        "rewrite"
+      ],
+      "installed": true,
+      "installed_version": "0.8.0",
+      "installed_source_id": "official-synthetic",
+      "install_source_status": "matched",
+      "path": "plugins/codex-fast-suffix.exe",
+      "configured": true,
+      "registered": true,
+      "enabled": true,
+      "effective_enabled": true,
+      "update_available": true
+    },
+    {
+      "store_id": "official-synthetic/freetier2api",
+      "source_id": "official-synthetic",
+      "source_name": "Synthetic Official",
+      "source_url": "https://registry.example.invalid/plugins/registry.json",
+      "id": "freetier2api",
+      "name": "FreeTier2API",
+      "description": "Synthetic free-tier provider plugin.",
+      "author": "synthetic-author",
+      "version": "2.1.0",
+      "repository": "https://plugins.example.invalid/freetier2api",
+      "install_type": "github-release",
+      "auth_required": true,
+      "auth_configured": true,
+      "homepage": "https://plugins.example.invalid/freetier2api",
+      "license": "MIT",
+      "tags": [
+        "provider",
+        "quota"
+      ],
+      "installed": false,
+      "installed_version": "",
+      "path": "",
+      "configured": true,
+      "registered": false,
+      "enabled": false,
+      "effective_enabled": false,
+      "update_available": false,
+      "install_source_status": "assumed"
+    }
+  ]
+}

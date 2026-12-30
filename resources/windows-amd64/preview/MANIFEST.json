@@ -1,0 +1,22 @@
+﻿{
+    "webview2":  {
+                     "package":  "Microsoft.Web.WebView2",
+                     "version":  "1.0.4370.26",
+                     "url":  "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4370.26/microsoft.web.webview2.1.0.4370.26.nupkg",
+                     "entry":  "runtimes/win-x64/native/WebView2Loader.dll",
+                     "relativePath":  "preview/WebView2Loader.dll",
+                     "sizeBytes":  195424,
+                     "sha256":  "37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d",
+                     "authenticodeSubject":  "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+                     "requiredExport":  "CreateCoreWebView2EnvironmentWithOptions"
+                 },
+    "mermaid":  {
+                    "package":  "mermaid",
+                    "version":  "12.4.0",
+                    "url":  "https://registry.npmjs.org/mermaid/-/mermaid-12.4.0.tgz",
+                    "entry":  "package/dist/mermaid.min.js",
+                    "relativePath":  "preview/mermaid.min.js",
+                    "sizeBytes":  5756654,
+                    "sha256":  "c0891e4c0413d0710ad193b431d8cbbe9d031636e51c467d11daa4721ba22094"
+                }
+}

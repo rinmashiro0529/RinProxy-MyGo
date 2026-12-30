@@ -1,0 +1,101 @@
+{
+  "openai-compatibility": [
+    {
+      "name": "synthetic-openai",
+      "priority": 5,
+      "disabled": false,
+      "prefix": "syn",
+      "base-url": "https://upstream.example.invalid/v1",
+      "api-key-entries": [
+        {
+          "api-key": "CANARY_OPENAI_COMPAT_KEY_8844",
+          "weight": 3,
+          "proxy-url": "http://compatuser:CANARY_OPENAI_COMPAT_PROXY_8845@proxy.example.invalid:8080",
+          "auth-index": "09c0mpat00000001"
+        },
+        {
+          "api-key": "CANARY_OPENAI_COMPAT_KEY_8846",
+          "weight": 1,
+          "auth-index": "09c0mpat00000002"
+        }
+      ],
+      "models": [
+        {
+          "name": "synthetic-chat-large",
+          "alias": "syn/chat-large",
+          "display-name": "Synthetic Chat Large",
+          "max-context-length": 128000,
+          "force-mapping": true,
+          "input-modalities": [
+            "text",
+            "image"
+          ],
+          "output-modalities": [
+            "text"
+          ],
+          "is-compat": true,
+          "use-max-completion-tokens": true,
+          "thinking": {
+            "levels": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        {
+          "name": "synthetic-image-one",
+          "alias": "syn/image-one",
+          "display-name": "Synthetic Image One",
+          "image": true,
+          "input-modalities": [
+            "text",
+            "image"
+          ],
+          "output-modalities": [
+            "image"
+          ],
+          "use-max-completion-tokens": false
+        }
+      ],
+      "headers": {
+        "X-Synthetic-Compat": "true"
+      },
+      "support-prompt-cache-key": true,
+      "disable-cooling": false,
+      "request-retry": 1,
+      "request-scoped-errors": [
+        {
+          "status": 400,
+          "match": [
+            "context length"
+          ],
+          "action": "stop"
+        }
+      ]
+    },
+    {
+      "name": "synthetic-vision",
+      "priority": 1,
+      "disabled": true,
+      "prefix": "vision",
+      "base-url": "https://vision.example.invalid/v1",
+      "models": [
+        {
+          "name": "vision-chat",
+          "alias": "vision/chat",
+          "input-modalities": [
+            "text",
+            "image"
+          ],
+          "output-modalities": [
+            "text"
+          ]
+        }
+      ],
+      "headers": {},
+      "support-prompt-cache-key": false,
+      "auth-index": "09c0mpat00000003"
+    }
+  ]
+}

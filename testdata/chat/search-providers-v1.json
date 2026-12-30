@@ -1,0 +1,41 @@
+[
+  {
+    "provider": "tavily",
+    "method": "POST",
+    "url": "https://api.tavily.com/search",
+    "auth": "Authorization",
+    "body": {"query": "a+b & 茶", "max_results": 5, "search_depth": "basic"},
+    "response": {"results": [{"title": "One", "url": "https://one.invalid/", "content": "Excerpt"}]}
+  },
+  {
+    "provider": "brave",
+    "method": "GET",
+    "url": "https://api.search.brave.com/res/v1/web/search",
+    "auth": "X-Subscription-Token",
+    "query": {"q": ["a+b & 茶"], "count": ["5"]},
+    "response": {"web": {"results": [{"title": "One", "url": "https://one.invalid/", "description": "Excerpt"}]}}
+  },
+  {
+    "provider": "exa",
+    "method": "POST",
+    "url": "https://api.exa.ai/search",
+    "auth": "Authorization",
+    "body": {"query": "a+b & 茶", "type": "auto", "numResults": 5, "contents": {"highlights": {"maxCharacters": 1200}}},
+    "response": {"results": [{"title": "One", "url": "https://one.invalid/", "highlights": ["Excerpt"], "text": "not preferred", "summary": "not preferred"}]}
+  },
+  {
+    "provider": "serper",
+    "method": "POST",
+    "url": "https://google.serper.dev/search",
+    "auth": "X-API-KEY",
+    "body": {"q": "a+b & 茶", "num": 5},
+    "response": {"organic": [{"title": "One", "link": "https://one.invalid/", "snippet": "Excerpt"}]}
+  },
+  {
+    "provider": "serpAPI",
+    "method": "GET",
+    "url": "https://serpapi.com/search.json",
+    "query": {"engine": ["google"], "q": ["a+b & 茶"], "num": ["5"]},
+    "response": {"organic_results": [{"title": "One", "link": "https://one.invalid/", "snippet": "Excerpt"}]}
+  }
+]
