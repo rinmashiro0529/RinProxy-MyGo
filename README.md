@@ -1,37 +1,155 @@
-# CPA Quota · MyGo
+# RinProxy · MyGo (`CPA Quota`)
 
-跨平台本机 `:8317` 零驻留 AI 聚合中转枢纽、远端 `/v8/management/*` 多节点联邦治理台与原位可穿透开发者 AI Studio。源基线为早期 iOS 参考实现的 `main` 快照 **`33691651160feefb4df4cd1cd00ac1f507b7f2ee`**；在保留核心安全、额度和 CAP 账务契约的基础上，`feat/nextgen` 演进为 `1A+` 单二进制混合架构（详见 [ADR](docs/ADR.md) `ADR-015`–`ADR-019` 与 [CONTRACTS](docs/CONTRACTS.md) `INV-053`–`INV-064`）。
+**English** | [简体中文](README.zh-CN.md)
 
-**当前状态（分支 `feat/nextgen`）：** 已完成 Phase 1–Phase 4 全量架构重构、双 SQLite WAL 底座、`:8317` `Relay Edge`、`/v8/management/*` 联邦控制面、`Studio ⇄ Nexus` Design System 2.0 工作台、统一本地 `/mcp` Hub、四平台零降级 `SecretStore` 与三端 `--cpa-preview-helper` 13 项断网预览沙箱，以及全链路高 ROI 回归门禁（`windows/amd64` 真机实测 + `linux/amd64` 云端内核 `-race` 与 6 目标 `CGO_ENABLED=0` 交叉构建）。原 `QuotaMonitor v1` 已按 `4B` 战略裁决物理移除（保留 `INV-027`–`INV-031`、`ADR-007` 空号不重排）。
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)
+![React](https://img.shields.io/badge/React-19-61DAFB.svg)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-4B5563.svg)
 
-## 产品与技术栈
+A single-binary desktop **AI Chat Workbench**, **Local `:8317` AI API Proxy**, and **Multi-Account Quota & Server Console** built with pure Go (`CGO_ENABLED=0`), [MyGo](https://github.com/egoist/mygo), and React 19.
 
-- **工作空间（`5A-Refined` + Design System 2.0）**：顶层收敛为 **`Studio` 工作 ⇄ `Nexus` 控制**（共享唯一互斥左轨；Nexus 4 舱完整保留 CAP 10 时间窗账务与游标日志），配备 `40px` 顶栏（三维拓扑胶囊 + `SetContentProtection` 直播隐私护盾）、`1120/1104px` 与 `1600/1584px` 响应式迟滞、`CenterStage` `68ch` 居中零折行与 `Omni-Inspector` 四级方向性推退栈；全站遵循 OKLCH 7 级海拔（暗色中性面 `C <= 0.005`）、零过冲曲线 `cubic-bezier(0.19, 1, 0.22, 1)`、16 品牌本地 SVG 精灵表与 `frontend/scripts/taste-gate.mjs` 14 条 AST/CSS 硬门禁。
-- **进程拓扑与原生触点（`1A+`）**：唯一可执行文件（生产 `CGO_ENABLED=0`），内置桌面宿主、`--gateway` 无头模式、`--cpa-preview-helper` 预览沙箱与零污染 `cpa` CLI。经受控 `third_party/mygo-patch` 实现 `DisablePageFileDrop: true` 与主窗关闭 3s 后 STA 释放 `b.env` + `K32EmptyWorkingSet`（Windows 空闲 0 个 `msedgewebview2.exe`、私有工作集 `< 35 MB`）；提供 `mygo/ui` 默认取消 L3 确认框、原生秘密框、隐藏零轮询 `328px` `TrayFlyout`、`< 5ms` `Alt+Space` 指令窗与 `DrainUpdater` 优雅排空更新。
-- **数据面、控制面与 `/mcp` Hub（Go 1.27+ Core）**：
-  - 双 SQLite WAL：`<DataDir>/chat.db`（Schema v5 Message DAG + 5 张 `STRICT` `control_*` 表）与 `<DataDir>/telemetry.db`（`GroupCommitWriter` `4096` 反压、`noOverlap` 成本投影、`64 MiB/24h` 双遍脱敏 + `XChaCha20-Poly1305` AEAD `FlightRecorder` 及共享库安全事务级 `CryptoShred`）。
-  - `:8317` `Relay Edge`：`16 MiB` `SlabBuffer` + `jsontext.Decoder` 扫描器、同构 Raw Passthrough / 异构 Translator、`PublishBarrier` 单预算重试（`MaxTotalAttempts=4`）、`2A` 64 分片 `CacheLinePad` `BudgetLedger`（`Tier 0/1` `fail_closed`）与 `MicroHold`/`LoopBreaker`。
-  - `/v8/management/*` 联邦控制面：`1 Local + N Remote` `NodeRegistry`、Journal-First 幂等迁移、双车道协调器（`LaneInteractive=4`/`LaneBulk=2`）、回环 `DialContext` 防 `hosts` 劫持、`netguard` 离线容错防 Rebinding、10-Provider `subauth`、双独立证据 `Change Plan` 与同源只读 `EvaluateRouteDryRun`。
-  - 统一本地 `/mcp` Hub：`@builtin/websearch`、`stdio` 进程树收割（`< 2s`）与 `Streamable HTTP`；三时钟物理分离（`2m` L3 / `330s` Studio 审批 / `<=15m` 写租约）、外部无头 `/mcp` `< 50 µs` 无锁快拒与宿主独占 `cpa mcp grant` 防混淆代理。
-  - 依赖红线：`internal/core/...` 严禁直接或传递依赖 `mygo`、`internal/platform`、`third_party`、`golang.org/x/sys`、`CLIProxyAPI/v8` 或 `golang.org/x/crypto`（由 `scripts/check-deps` `--all-targets --strict` 校验）。
-- **IPC 与前端**：`mygo.Bind` 绑定 **14 个业务 Service**（`Preview`、`System`、`Operations`、`Connection`、`Quota`、`CAP`、`CPAAdmin`、`Chat`、`WebSearch`、`Desktop`、`Preferences`、`Gateway`、`Fleet`、`MCP`），TS 客户端由 `mygo generate` 幂等生成；前端基于 React 19、TypeScript、Vite、Tailwind CSS v4、Zustand（`BigInt` 五元组 `StreamWatermarkEnvelope` + `16ms` `ChatDeltaFrame`）、本地 KaTeX / Shiki / ECharts 与 `@tanstack/react-virtual`。
+---
 
-## 平台验证矩阵（`INV-035` 真实性披露）
+## Highlights
 
-|目标平台|验证级别|已实测通过项|未运行项与诚实门禁|
-|---|---|---|---|
-|`windows/amd64`|**物理真机实测通过**|Win32 DPAPI Journal-First 幂等迁移（`T11`）；关主窗 0 `msedgewebview2.exe` 且空闲私有工作集 `0.72 MB`（`< 35 MB`，`T20a`）；NTFS Junction/符号链接 `0` 字节拦截与附件池（`U17`）；`mygo/ui` L3 确认框与隐藏零轮询托盘（`U18a`/`U18b`）；真实 WebView2 13 项预览逃逸矩阵（`WebSocketLoopbackGateway` `TCPStateNew=0 && HTTPUpgradeHits=0`）；`T17` 孙进程树收割 `21.8ms`；`T19` `GetExtendedTcpTable` peer PID/SID 防混淆代理。|外部发布代码签名与安装包长时浸泡待发版阶段另行执行。|
-|`linux/amd64`|**云端 Linux 内核实测通过**|全仓 Go 包 `CGO_ENABLED=1 go test -race` 全绿；`vault_unix_test.go`（`0600`/`0644`/symlink/`Argon2id`）与 `kek_linux_pure_test.go` 全绿；`helper_linux_test.go` `CLONE_NEWUSER\|CLONE_NEWNET` 实测 `ENETUNREACH`（`host accepted=0`）；`T17` 进程组收割 `4.75ms`；`T18` 无头 `/mcp` 快拒 `p99 < 50 µs`；前端 `taste-gate` + `vitest` + `vite build` 与 6 目标 `CGO_ENABLED=0` `mygo build` 全绿。|Linux 物理桌面 WebKitWebView 渲染交互未在物理桌面运行。|
-|`windows/arm64`|**交叉编译 + 静态依赖门禁**|`CGO_ENABLED=0` 生产交叉编译与 `check-deps --all-targets --strict` 通过。|**未在对应物理真机运行**；预览沙箱经 `windowsARM64MatrixVerified = false` 保持 `Supported() == false`，直至完成真机 13 项逃逸矩阵验证。|
-|`darwin/arm64`、`darwin/amd64`|**交叉编译 + 静态依赖门禁**|`CGO_ENABLED=0` 生产交叉编译与 `check-deps --all-targets --strict` 通过。|**未在对应物理真机运行**；原生 GUI、Keychain 与 `WKContentRuleList` 运行时待 macOS 物理真机验收。|
-|`linux/arm64`|**交叉编译 + 静态依赖门禁**|`CGO_ENABLED=0` 生产交叉编译与 `check-deps --all-targets --strict` 通过。|**未在对应物理真机运行**；ARM64 内核 `unshare` 与桌面运行待物理真机验收。|
+### 1. Dual-Mode Desktop Workbench (`Chat ⇄ Console`)
 
-## 阅读顺序
+- **Chat Workbench (`对话`)**
+  - **Low-Jitter Streaming & Bounded Reasoning**: 16 ms coalesced incremental `WatchDelta` streaming with prefix-cached offline Markdown (KaTeX + Shiki), bounded auto-scrolling reasoning (`think`) blocks, and full DOM unmount height recovery on collapse.
+  - **Side-by-Side Model Comparison (`双模型对比`)**: Run two models concurrently on the active service connection with searchable grouped model pickers, per-lane reasoning effort (`Auto`, `Off`, `Minimal` to `XHigh`), and one-click adoption into single-chat.
+  - **Web Search & Isolated Artifact Preview**: 5-provider web search (`Quick` and `Agent` modes), zero-path host image paste/drop staging, and an out-of-process offline HTML/SVG/Mermaid preview sandbox (`--cpa-preview-helper`) with network egress blocked by default.
+- **Console (`控制台` — 4 Focused Views + Unified Details Panel)**
+  - **Quotas & Accounts (`额度与账号`)**: Real-time multi-account quota pace, 5-hour / weekly reset windows, 429 cooldown tracking, and multi-provider credential management.
+  - **Usage & Logs (`用量与日志`)**: Multi-window token & cost analytics (interactive ECharts trends and model breakdowns), cursor-paginated request logs, and optional `XChaCha20-Poly1305` AEAD local request recording (`FlightRecorder`) with one-click cryptographic shredding.
+  - **Local Proxy (`本机代理`)**: Embedded loopback OpenAI/Anthropic-compatible API proxy (`127.0.0.1:8317`, automatically falling back to `127.0.0.1:18317` on Windows if WinNAT reserves `:8317`), one-click client snippets, scoped virtual keys with rate/budget caps, route dry-run testing, and unified local `/mcp` Hub governance (read-only by default; explicit 15-minute temporary write leases).
+  - **Server Management (`服务管理`)**: Manage `1 Local + N Remote` `/v8/management/*` CPA servers with a read-only safety lock, provider routing inspection, and native-confirmed configuration changes.
 
-|要回答的问题|文档|
-|---|---|
-|为什么这样选？何时换方案？|[架构决策记录](docs/ADR.md) — `ADR-001`–`ADR-019`（含 `ADR-006 v3`、`ADR-011 v2`、`ADR-007` 废弃记录）|
-|任务在哪里运行？谁能写状态？|[架构与 IPC](docs/ARCHITECTURE.md) — 目录蓝图、双 SQLite 边界、14 服务 IPC 契约与平台验证矩阵|
-|什么结果算正确？|[业务合同与不变量](docs/CONTRACTS.md) — 协议、双库、`/mcp` Hub 与 `INV-001`–`INV-064` 必测反例|
-|从哪里开工？哪些需要批准？|[Phase 0–5 路线图](docs/ROADMAP.md) — 历史工作包、依赖、验收等级与决策项|
-|依据的源行为在哪里？|[连接、额度、CAP](docs/source-extract/01-core-quota-cap.md) · [聊天、存储、监控与平台](docs/source-extract/02-chat-monitor-platform.md) — 锁定 SHA 的只读提取件，不是实服验收报告|
+### 2. Single-Binary Runtime & Zero-Bloat Tray Footprint
+
+- **One Binary, Four Roles**: Desktop GUI (`CPA Quota`), Headless Proxy (`--gateway` / `cpa gateway`), Artifact Preview Helper (`--cpa-preview-helper`), and zero-pollution CLI launcher (`cpa status`, `cpa claude`, `cpa codex`, `cpa gemini`, `cpa opencode`, `cpa run`).
+- **`< 35 MB` Idle Resident Memory**: Closing the main window releases the WebView2 runtime after 3 seconds (`0` lingering `msedgewebview2.exe` processes on Windows) while keeping the loopback proxy, native `328px` tray dashboard, and `Alt+Space` quick launcher instant-on.
+- **Native Secret Hygiene**: Management keys, dialogue inference keys, and search API keys never enter WebView `<input>` fields or `localStorage`. All secrets are collected through native `mygo/ui` dialogs and stored in OS credential vaults (Windows DPAPI, macOS Keychain, or Linux Secret Service with hardware-bound Argon2id fallback).
+
+---
+
+## Quick Start & Build from Source
+
+### Prerequisites
+
+- **Go** `1.27+` (`CGO_ENABLED=0` for production builds)
+- **Node.js** `>= 22.18.0` and **pnpm** `12+`
+- **MyGo CLI** (`v0.10.0`, matching `go.mod` / `./third_party/mygo-patch`)
+- **Platform WebView Runtime**: WebView2 on Windows 10/11 (pre-installed on Windows 11), WebKitGTK on Linux, WKWebView on macOS
+
+### 1. Install Frontend Dependencies & Run Verification Gates
+
+```bash
+# Install frontend workspace dependencies
+pnpm --dir frontend install
+
+# Run design-system & terminology gate (15 AST + OKLCH rules), TypeScript check, and unit tests
+pnpm --dir frontend lint:design
+pnpm --dir frontend typecheck
+pnpm --dir frontend test
+
+# Run Go architecture boundary checks and test suites
+go test ./cmd/... ./internal/... ./tests/...
+```
+
+On Windows PowerShell, you can also run the cross-target dependency and contract fixture gates directly:
+
+```powershell
+.\scripts\check-deps.ps1 -AllTargets -Strict
+.\scripts\verify-fixtures.ps1
+```
+
+*(On Linux / macOS: `./scripts/check-deps.sh --all-targets --strict` and `./scripts/verify-fixtures.sh`.)*
+
+### 2. Development Mode
+
+```bash
+mygo dev
+```
+
+### 3. Build Desktop Application / Release Package
+
+```bash
+# Build frontend static bundle and compile standalone desktop executable into build/
+pnpm --dir frontend build
+CGO_ENABLED=0 mygo build
+```
+
+For a full Windows `amd64` release bundle (NSIS per-user installer + portable `.zip` + verified `SHA256SUMS.txt`), see [Release & Packaging Guide](docs/en/RELEASE.md):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\release\build-release.ps1
+```
+
+### 4. Headless Proxy & CLI Usage
+
+The compiled executable also runs as a headless local API gateway and CLI tool launcher without opening a GUI window:
+
+```bash
+# Start headless loopback API proxy (defaults to 127.0.0.1:8317)
+cpa gateway --addr 127.0.0.1:8317
+
+# Check local gateway health and active listener status
+cpa status
+
+# Inspect, enable, disable, or cryptographically shred local request recording
+cpa flight-recorder <status|on|off|shred>
+
+# Launch coding CLI tools wired to the local proxy with an isolated session environment
+cpa claude
+cpa codex
+cpa gemini
+cpa opencode
+```
+
+---
+
+## Architecture Overview
+
+- **Dual SQLite WAL Storage (`modernc.org/sqlite`, pure Go)**:
+  - `<DataDir>/chat.db` (Schema v5): Message DAG, multi-version replies, side-by-side comparison lineage (`arena_group_id`), full-text search, and `STRICT` `control_*` tables.
+  - `<DataDir>/telemetry.db`: `GroupCommitWriter` (`4096` backpressure queue), non-overlapping cost projection, two-pass secret scrubbing, and `XChaCha20-Poly1305` encrypted `FlightRecorder` payloads.
+- **High-Throughput Loopback Relay Edge**:
+  - `16 MiB` `SlabBuffer` + streaming `jsontext.Decoder`, zero-copy Raw Passthrough for homogeneous upstreams, protocol translation for heterogeneous upstreams, `PublishBarrier` bounded retry (`MaxTotalAttempts=4`), and 64-shard cache-line-padded `BudgetLedger` (`fail_closed` on Tier 0/1 hard caps).
+- **Strict Core Isolation**:
+  - `internal/core/...` is forbidden from importing `mygo`, `internal/platform`, `third_party`, `golang.org/x/sys`, `CLIProxyAPI/v8`, or `golang.org/x/crypto`—enforced on `windows/amd64`, `darwin/arm64`, and `linux/amd64` by `scripts/check-deps`.
+- **14 Typed IPC Services (`mygo.Bind`)**:
+  - `Preview`, `System`, `Operations`, `Connection`, `Quota`, `CAP`, `CPAAdmin`, `Chat`, `WebSearch`, `Desktop`, `Preferences`, `Gateway`, `Fleet`, and `MCP`, paired with 5-tuple `BigInt` `StreamWatermarkEnvelope` synchronization in Zustand.
+
+---
+
+## Platform Verification Matrix (`INV-035` Honest Disclosure)
+
+We strictly distinguish between physical runtime verification and cross-compilation / static gate verification:
+
+| Target Platform | Verification Tier | Verified in Real Runtime / CI | Not Yet Run on Physical Hardware |
+| --- | --- | --- | --- |
+| `windows/amd64` | **Physical Hardware Verified** | Win32 DPAPI Journal-First migration; `< 35 MB` zero-WebView2 tray residency; NTFS junction/symlink `0`-byte block & host drop staging; native `mygo/ui` confirm/secret dialogs & zero-polling tray flyout; 13-vector WebView2 preview escape matrix (`0` loopback escapes); process-tree reaping (`21.8 ms`); loopback TCP peer PID/SID `/mcp` grant verification. | External Authenticode signing and long-haul installer soak tests are deferred to signed release distribution. |
+| `linux/amd64` | **Linux Kernel Runtime Verified** | Full Go workspace `CGO_ENABLED=1 go test -race`; Unix vault permissions (`0600`/`0644`/symlink/Argon2id); `CLONE_NEWUSER\|CLONE_NEWNET` preview sandbox isolation (`ENETUNREACH`, `host accepted=0`); process-group reaping (`4.75 ms`); headless `/mcp` fast-reject (`p99 < 50 µs`); frontend `taste-gate` + `vitest` + `vite build` + 6-target `CGO_ENABLED=0` builds. | Interactive physical Linux desktop WebKitWebView visual QA. |
+| `windows/arm64` | **Cross-Compiled + Static Gates** | `CGO_ENABLED=0` production cross-build and `check-deps --all-targets --strict` passed. | **Not yet run on physical ARM64 Windows hardware**; preview sandbox stays gated off (`Supported() == false`) until the 13-vector escape matrix is physically verified on ARM64. |
+| `darwin/arm64`, `darwin/amd64` | **Cross-Compiled + Static Gates** | `CGO_ENABLED=0` production cross-build and `check-deps --all-targets --strict` passed. | **Not yet run on physical macOS hardware**; native GUI, Keychain, and `WKContentRuleList` preview sandbox await physical macOS verification. |
+| `linux/arm64` | **Cross-Compiled + Static Gates** | `CGO_ENABLED=0` production cross-build and `check-deps --all-targets --strict` passed. | **Not yet run on physical ARM64 Linux hardware**; ARM64 `unshare` namespace sandbox and desktop GUI await physical verification. |
+
+---
+
+## Documentation
+
+| Topic | Document | Language |
+| --- | --- | --- |
+| Release artifacts, installer vs. portable data layout, code signing & rollback | [docs/en/RELEASE.md](docs/en/RELEASE.md) · [docs/RELEASE.md](docs/RELEASE.md) | English & 简体中文 |
+| Directory blueprint, dual-SQLite boundaries, 14-service IPC & platform matrix | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 简体中文 *(Engineering Reference)* |
+| Architectural Decision Records (`ADR-001`–`ADR-019`) | [docs/ADR.md](docs/ADR.md) | 简体中文 *(Engineering Reference)* |
+| Domain contracts, wire protocols, `/mcp` Hub & invariants (`INV-001`–`INV-064`) | [docs/CONTRACTS.md](docs/CONTRACTS.md) | 简体中文 *(Engineering Reference)* |
+| Phase 0–5 engineering roadmap & work-package dependency graph | [docs/ROADMAP.md](docs/ROADMAP.md) | 简体中文 *(Engineering Reference)* |
+| Baseline reference specifications & historical verification records | [docs/source-extract/](docs/source-extract/01-core-quota-cap.md) · `docs/verification/` | 简体中文 *(Historical Archive)* |
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
